@@ -3,147 +3,228 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>BONO - Online Multiplayer Card Game</title>
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <title>BONO Royal Arena - Multiplayer Card Game</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Poppins:wght@500;600;700;800;900&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-dark: #071912;
-      --bg-felt: #0d3b28;
-      --gold: #f5b942;
-      --gold-dark: #c98a18;
-      --green: #16a34a;
-      --card-red: #e11d48;
+      --bg-deep: #04110c;
+      --felt-center: #11573b;
+      --felt-edge: #062418;
+      --gold: #fbbf24;
+      --gold-light: #fef08a;
+      --gold-dark: #b45309;
+      --card-red: #ef4444;
       --card-blue: #2563eb;
       --card-green: #16a34a;
       --card-yellow: #eab308;
-      --card-wild: #1e1b4b;
-      --white: #ffffff;
+      --glass: rgba(8, 28, 20, 0.78);
+      --glass-border: rgba(251, 191, 36, 0.35);
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
 
-    body {
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
       font-family: 'Poppins', sans-serif;
-      background: radial-gradient(circle at center, var(--bg-felt) 0%, var(--bg-dark) 100%);
-      color: var(--white);
-      min-height: 100vh;
-      overflow-x: hidden;
+      background: var(--bg-deep);
+      color: #fff;
+    }
+
+    /* LANDSCAPE STAGE WRAPPER (Auto-rotates if phone is held vertically) */
+    #appStage {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: radial-gradient(ellipse at center, var(--felt-center) 0%, var(--felt-edge) 68%, #020a07 100%);
+      overflow: hidden;
       display: flex;
       flex-direction: column;
     }
 
-    .screen { display: none; width: 100%; min-height: 100vh; flex-direction: column; }
+    @media screen and (orientation: portrait) {
+      #appStage {
+        width: 100vh;
+        height: 100vw;
+        transform: rotate(90deg);
+        transform-origin: top left;
+        left: 100vw;
+        top: 0;
+      }
+    }
+
+    /* Subtle casino felt pattern & gold rim */
+    #appStage::before {
+      content: "";
+      position: absolute;
+      inset: 8px;
+      border: 2px solid rgba(251, 191, 36, 0.22);
+      border-radius: 22px;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .screen {
+      display: none;
+      width: 100%;
+      height: 100%;
+      position: relative;
+      z-index: 2;
+    }
     .screen.active { display: flex; }
 
-    /* LOGIN SCREEN */
+    /* ================= SCREEN 1: LANDSCAPE LOGIN ================= */
     #loginScreen {
-      justify-content: center;
+      flex-direction: row;
       align-items: center;
-      padding: 24px;
+      justify-content: space-evenly;
+      padding: 20px 36px;
+      background: radial-gradient(circle at 30% 50%, #156343 0%, #051c13 70%, #020b08 100%);
+    }
+
+    .brand-hero {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
       text-align: center;
-      background: radial-gradient(circle at top, #134e35 0%, #05120d 100%);
     }
 
-    .logo-badge {
-      background: linear-gradient(135deg, #ffd166, #d97706);
-      color: #1a1200;
+    .fan-cards-deco {
+      display: flex;
+      margin-bottom: -14px;
+    }
+    .deco-c {
+      width: 46px;
+      height: 68px;
+      border-radius: 10px;
+      border: 2.5px solid #fff;
       font-family: 'Fredoka One', cursive;
-      font-size: 3.6rem;
-      letter-spacing: 4px;
-      padding: 16px 40px;
-      border-radius: 28px;
-      box-shadow: 0 12px 35px rgba(245, 185, 66, 0.4), inset 0 3px 6px rgba(255,255,255,0.7);
-      border: 4px solid #fff3c4;
-      transform: rotate(-3deg);
-      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      box-shadow: 0 8px 16px rgba(0,0,0,0.5);
+    }
+    .deco-c:nth-child(1) { background: #ef4444; transform: rotate(-18deg) translateY(6px); }
+    .deco-c:nth-child(2) { background: #2563eb; transform: rotate(-6deg); margin-left: -12px; }
+    .deco-c:nth-child(3) { background: #eab308; color: #1a1200; transform: rotate(6deg); margin-left: -12px; }
+    .deco-c:nth-child(4) { background: #16a34a; transform: rotate(18deg) translateY(6px); margin-left: -12px; }
+
+    .logo-3d {
+      font-family: 'Fredoka One', cursive;
+      font-size: 4.2rem;
+      letter-spacing: 5px;
+      background: linear-gradient(180deg, #fff3b0 0%, #fbbf24 50%, #d97706 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 6px 0 #78350f) drop-shadow(0 12px 24px rgba(0,0,0,0.7));
+      line-height: 1.05;
     }
 
-    .tagline {
-      color: #a7f3d0;
-      font-size: 0.95rem;
-      margin-bottom: 36px;
-      font-weight: 600;
-      letter-spacing: 1px;
+    .logo-sub {
+      background: rgba(0,0,0,0.45);
+      border: 1px solid var(--gold);
+      color: var(--gold-light);
+      padding: 4px 16px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      margin-top: 6px;
     }
 
-    .login-card {
-      background: rgba(255, 255, 255, 0.07);
+    .login-panel {
+      background: var(--glass);
       backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      border-radius: 24px;
-      padding: 28px 22px;
-      width: 100%;
-      max-width: 380px;
-      box-shadow: 0 20px 40px rgba(0,0,0,0.45);
+      border: 1.5px solid var(--glass-border);
+      border-radius: 22px;
+      padding: 24px 26px;
+      width: 340px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+      text-align: center;
     }
 
-    .btn {
+    .btn-3d {
       width: 100%;
-      padding: 14px 18px;
+      padding: 13px 16px;
       border-radius: 14px;
       border: none;
       font-family: 'Poppins', sans-serif;
-      font-weight: 700;
-      font-size: 1rem;
+      font-weight: 800;
+      font-size: 0.95rem;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 10px;
-      transition: transform 0.15s ease, box-shadow 0.15s ease;
-      margin-bottom: 14px;
+      transition: transform 0.1s ease;
+      margin-bottom: 12px;
     }
-    .btn:active { transform: scale(0.97); }
-    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-3d:active { transform: translateY(3px); }
+    .btn-3d:disabled { opacity: 0.6; }
 
     .btn-fb {
-      background: linear-gradient(180deg, #1877f2, #0c5dc7);
+      background: linear-gradient(180deg, #2589ff 0%, #1877f2 60%, #0e56b5 100%);
       color: #fff;
-      box-shadow: 0 6px 18px rgba(24, 119, 242, 0.4);
+      box-shadow: 0 5px 0 #093b80, 0 10px 20px rgba(24,119,242,0.4);
     }
 
-    .btn-guest {
-      background: linear-gradient(180deg, var(--gold), var(--gold-dark));
-      color: #1c1300;
-      box-shadow: 0 6px 18px rgba(245, 185, 66, 0.35);
+    .btn-gold {
+      background: linear-gradient(180deg, #fde047 0%, #f59e0b 65%, #b45309 100%);
+      color: #1f1400;
+      box-shadow: 0 5px 0 #78350f, 0 10px 20px rgba(245,158,11,0.35);
     }
 
-    .btn-green {
-      background: linear-gradient(180deg, #22c55e, #15803d);
+    .btn-emerald {
+      background: linear-gradient(180deg, #4ade80 0%, #16a34a 65%, #14532d 100%);
       color: #fff;
-      box-shadow: 0 6px 18px rgba(22, 163, 74, 0.35);
+      box-shadow: 0 5px 0 #052e16;
     }
 
     .auth-status {
-      font-size: 0.82rem;
+      font-size: 0.78rem;
       color: #fde68a;
-      min-height: 20px;
-      margin-top: 6px;
-      line-height: 1.4;
+      min-height: 18px;
     }
 
-    /* TOP BAR */
-    .topbar {
+    /* ================= SCREEN 2: STUDIO LOBBY ================= */
+    #lobbyScreen {
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 14px 24px 16px;
+    }
+
+    .hud-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 12px 16px;
-      background: rgba(0, 0, 0, 0.38);
-      border-bottom: 1px solid rgba(255,255,255,0.1);
+      z-index: 5;
     }
 
-    .profile-pill {
+    .user-chip {
       display: flex;
       align-items: center;
       gap: 10px;
+      background: rgba(0,0,0,0.5);
+      border: 1.5px solid var(--glass-border);
+      padding: 5px 14px 5px 6px;
+      border-radius: 999px;
     }
 
-    .avatar {
-      width: 42px;
-      height: 42px;
+    .avatar-ring {
+      width: 40px;
+      height: 40px;
       border-radius: 50%;
       border: 2px solid var(--gold);
-      object-fit: cover;
       background: #14532d;
       display: flex;
       align-items: center;
@@ -151,915 +232,1528 @@
       font-weight: 800;
       color: var(--gold);
       overflow: hidden;
-    }
-    .avatar img { width: 100%; height: 100%; object-fit: cover; }
-
-    .player-meta { display: flex; flex-direction: column; }
-    .player-name { font-weight: 700; font-size: 0.92rem; max-width: 125px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .player-id { font-size: 0.7rem; color: #a7f3d0; }
-
-    .coin-pill {
-      background: linear-gradient(90deg, #291d00, #4a3500);
-      border: 1.5px solid var(--gold);
-      padding: 6px 14px;
-      border-radius: 999px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-weight: 800;
-      color: #fde047;
-      font-size: 0.95rem;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
-    }
-
-    /* LOBBY */
-    .lobby-body {
-      padding: 18px 16px 32px;
-      max-width: 520px;
-      width: 100%;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-
-    .section-title {
-      font-size: 1rem;
-      font-weight: 700;
-      color: var(--gold);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .tier-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
-
-    .tier-card {
-      background: linear-gradient(160deg, rgba(255,255,255,0.11), rgba(255,255,255,0.03));
-      border: 1.5px solid rgba(245, 185, 66, 0.35);
-      border-radius: 18px;
-      padding: 16px 12px;
-      text-align: center;
-      cursor: pointer;
-      transition: transform 0.15s ease, border-color 0.15s ease;
-    }
-    .tier-card:active { transform: scale(0.96); border-color: var(--gold); }
-    .tier-name { font-weight: 800; font-size: 1rem; color: #fff; margin-bottom: 4px; }
-    .tier-entry { font-size: 0.8rem; color: #a7f3d0; margin-bottom: 8px; }
-    .tier-prize {
-      background: rgba(245, 185, 66, 0.18);
-      color: #fde047;
-      font-weight: 800;
-      font-size: 0.85rem;
-      padding: 5px 8px;
-      border-radius: 10px;
-    }
-
-    .lobby-actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    .mini-btn {
-      background: rgba(255,255,255,0.1);
-      border: 1px solid rgba(255,255,255,0.2);
-      color: #fff;
-      padding: 11px;
-      border-radius: 12px;
-      font-weight: 600;
-      font-size: 0.85rem;
-      cursor: pointer;
-    }
-
-    /* GAME TABLE */
-    #gameScreen {
-      justify-content: space-between;
-      padding-bottom: 14px;
-    }
-
-    .opponents-row {
-      display: flex;
-      justify-content: space-around;
-      padding: 10px 8px;
-      gap: 6px;
-    }
-
-    .opp-box {
-      background: rgba(0,0,0,0.35);
-      border: 1.5px solid rgba(255,255,255,0.15);
-      border-radius: 14px;
-      padding: 8px 10px;
-      text-align: center;
-      min-width: 92px;
-      transition: all 0.2s ease;
-    }
-    .opp-box.active-turn {
-      border-color: var(--gold);
-      box-shadow: 0 0 16px rgba(245, 185, 66, 0.55);
-      background: rgba(245, 185, 66, 0.16);
-    }
-    .opp-name { font-size: 0.76rem; font-weight: 700; }
-    .opp-cards { font-size: 0.85rem; font-weight: 800; color: #fde047; margin-top: 2px; }
-
-    .table-center {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-      margin: auto 0;
-    }
-
-    .pot-banner {
-      background: rgba(0,0,0,0.45);
-      border: 1px solid var(--gold);
-      padding: 5px 16px;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      font-weight: 700;
-      color: #fde047;
-    }
-
-    .piles-area {
-      display: flex;
-      align-items: center;
-      gap: 22px;
-    }
-
-    .uno-card {
-      width: 74px;
-      height: 110px;
-      border-radius: 14px;
-      border: 3px solid #fff;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      font-family: 'Fredoka One', cursive;
-      font-size: 1.65rem;
-      color: #fff;
-      box-shadow: 0 8px 18px rgba(0,0,0,0.45);
-      position: relative;
-      cursor: pointer;
-      transition: transform 0.15s ease;
       flex-shrink: 0;
     }
-    .uno-card .corner {
-      position: absolute;
-      top: 5px;
-      left: 7px;
-      font-size: 0.75rem;
-      font-family: 'Poppins', sans-serif;
-      font-weight: 800;
-    }
-    .c-red { background: linear-gradient(145deg, #f43f5e, #be123c); }
-    .c-blue { background: linear-gradient(145deg, #3b82f6, #1d4ed8); }
-    .c-green { background: linear-gradient(145deg, #22c55e, #15803d); }
-    .c-yellow { background: linear-gradient(145deg, #facc15, #ca8a04); color: #1c1300; }
-    .c-wild { background: conic-gradient(from 45deg, #e11d48, #2563eb, #16a34a, #eab308, #e11d48); text-shadow: 0 2px 6px #000; }
-    .c-back {
-      background: repeating-linear-gradient(45deg, #064e3b, #064e3b 8px, #047857 8px, #047857 16px);
-      border-color: var(--gold);
-      color: var(--gold);
-      font-size: 1rem;
-    }
+    .avatar-ring img { width: 100%; height: 100%; object-fit: cover; }
 
-    .active-color-pill {
-      font-size: 0.8rem;
-      font-weight: 700;
-      padding: 4px 14px;
-      border-radius: 999px;
-      background: rgba(255,255,255,0.12);
-    }
-
-    .player-area {
-      padding: 8px 12px;
+    .hud-actions {
       display: flex;
-      flex-direction: column;
       align-items: center;
       gap: 10px;
     }
 
-    .turn-indicator {
-      font-size: 0.85rem;
-      font-weight: 700;
-      color: #a7f3d0;
+    .coin-box {
+      background: linear-gradient(180deg, #3b2800, #1f1400);
+      border: 2px solid var(--gold);
+      border-radius: 999px;
+      padding: 6px 16px;
+      font-weight: 800;
+      color: var(--gold-light);
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.4);
     }
 
-    .hand-scroll {
+    .icon-pill {
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.25);
+      color: #fff;
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .lobby-center {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 18px;
+      align-items: stretch;
+      flex: 1;
+      margin: 12px 0 6px;
+    }
+
+    .arenas-panel, .rooms-panel {
+      background: var(--glass);
+      border: 1.5px solid var(--glass-border);
+      border-radius: 20px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .panel-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--gold);
+      margin-bottom: 8px;
+    }
+
+    .arena-cards {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      flex: 1;
+    }
+
+    .arena-item {
+      border-radius: 16px;
+      padding: 10px 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      text-align: center;
+      cursor: pointer;
+      border: 2px solid rgba(255,255,255,0.25);
+      transition: transform 0.12s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .arena-item:active { transform: scale(0.95); }
+    .a-bronze { background: linear-gradient(160deg, #92400e, #451a03); border-color: #f59e0b; }
+    .a-silver { background: linear-gradient(160deg, #475569, #1e293b); border-color: #cbd5e1; }
+    .a-gold   { background: linear-gradient(160deg, #b45309, #78350f); border-color: #fde047; }
+    .a-vip    { background: linear-gradient(160deg, #6d28d9, #2e1065); border-color: #c084fc; }
+
+    .a-title { font-family: 'Fredoka One', cursive; font-size: 0.95rem; letter-spacing: 0.5px; }
+    .a-pot {
+      background: rgba(0,0,0,0.45);
+      padding: 4px 8px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--gold-light);
+      width: 100%;
+    }
+    .a-fee { font-size: 0.72rem; font-weight: 700; color: #e2e8f0; }
+
+    /* MULTIPLAYER ROOMS BOX */
+    .room-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      flex: 1;
+      justify-content: center;
+    }
+
+    .join-row {
       display: flex;
       gap: 8px;
-      overflow-x: auto;
-      width: 100%;
-      padding: 8px 6px 12px;
-      justify-content: flex-start;
-    }
-    .hand-scroll .uno-card:hover, .hand-scroll .uno-card:active {
-      transform: translateY(-10px);
     }
 
-    .bono-shout-btn {
-      background: linear-gradient(180deg, #ef4444, #b91c1c);
+    .room-input {
+      flex: 1;
+      background: rgba(0,0,0,0.5);
+      border: 1.5px solid var(--gold);
+      border-radius: 12px;
+      padding: 10px 12px;
       color: #fff;
-      border: 2px solid #fde047;
-      padding: 8px 24px;
+      font-family: 'Fredoka One', cursive;
+      font-size: 1rem;
+      letter-spacing: 3px;
+      text-align: center;
+      text-transform: uppercase;
+    }
+
+    .join-btn {
+      background: linear-gradient(180deg, #38bdf8, #0284c7);
+      border: none;
+      border-radius: 12px;
+      padding: 0 18px;
+      color: #fff;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* ================= SCREEN 3: ROOM WAITING LOBBY ================= */
+    #roomWaitScreen {
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 28px;
+    }
+
+    .room-code-banner {
+      background: rgba(0,0,0,0.6);
+      border: 2px solid var(--gold);
+      border-radius: 18px;
+      padding: 10px 26px;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+
+    .code-digits {
+      font-family: 'Fredoka One', cursive;
+      font-size: 2.1rem;
+      letter-spacing: 6px;
+      color: var(--gold-light);
+    }
+
+    .seats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      width: 100%;
+      max-width: 720px;
+    }
+
+    .seat-card {
+      background: var(--glass);
+      border: 1.5px solid rgba(255,255,255,0.2);
+      border-radius: 18px;
+      padding: 14px 10px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .seat-card.occupied { border-color: var(--gold); }
+
+    /* ================= SCREEN 4: MATTEL-STYLE LANDSCAPE ARENA ================= */
+    #gameScreen {
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 10px 20px 10px;
+      position: relative;
+    }
+
+    /* Top Opponent */
+    .seat-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      width: 100%;
+    }
+
+    .opp-pod {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(0,0,0,0.55);
+      border: 2px solid rgba(255,255,255,0.18);
       border-radius: 999px;
+      padding: 5px 14px 5px 6px;
+      transition: all 0.25s ease;
+    }
+    .opp-pod.turn-glow {
+      border-color: var(--gold);
+      box-shadow: 0 0 20px rgba(251, 191, 36, 0.75);
+      transform: scale(1.05);
+      background: rgba(180, 83, 9, 0.45);
+    }
+
+    .opp-av {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #1e293b;
+      border: 1.5px solid var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.85rem;
+      overflow: hidden;
+    }
+    .opp-av img { width: 100%; height: 100%; object-fit: cover; }
+
+    .card-count-badge {
+      background: #ef4444;
+      color: #fff;
+      font-weight: 900;
+      font-size: 0.78rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1.5px solid #fff;
+    }
+
+    /* Middle Row: Left Opp + Center Table + Right Opp */
+    .arena-middle {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+      flex: 1;
+    }
+
+    .center-ring {
+      position: relative;
+      width: 290px;
+      height: 155px;
+      border-radius: 999px;
+      border: 4px solid rgba(251, 191, 36, 0.45);
+      background: radial-gradient(circle, rgba(255,255,255,0.08) 0%, rgba(0,0,0,0.28) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 26px;
+      box-shadow: inset 0 0 25px rgba(0,0,0,0.5), 0 0 30px rgba(0,0,0,0.4);
+      transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .ring-red { border-color: #ef4444; box-shadow: 0 0 28px rgba(239,68,68,0.55); }
+    .ring-blue { border-color: #3b82f6; box-shadow: 0 0 28px rgba(59,130,246,0.55); }
+    .ring-green { border-color: #22c55e; box-shadow: 0 0 28px rgba(34,197,94,0.55); }
+    .ring-yellow { border-color: #eab308; box-shadow: 0 0 28px rgba(234,179,8,0.55); }
+
+    .dir-indicator {
+      position: absolute;
+      top: -13px;
+      background: #091e16;
+      border: 1.5px solid var(--gold);
+      color: var(--gold-light);
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 2px 12px;
+      border-radius: 999px;
+    }
+
+    /* Realistic Studio Cards */
+    .studio-card {
+      width: 68px;
+      height: 102px;
+      border-radius: 13px;
+      border: 3.5px solid #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      font-family: 'Fredoka One', cursive;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.55);
+      cursor: pointer;
+      transition: transform 0.16s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.16s ease;
+      flex-shrink: 0;
+    }
+
+    .studio-card::after {
+      content: "";
+      position: absolute;
+      width: 54px;
+      height: 76px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.92);
+      transform: rotate(-22deg);
+      z-index: 1;
+    }
+
+    .studio-card .val-center {
+      position: relative;
+      z-index: 2;
+      font-size: 1.65rem;
+      text-shadow: 1px 2px 0 rgba(0,0,0,0.25);
+    }
+
+    .studio-card .val-tl {
+      position: absolute;
+      top: 4px;
+      left: 6px;
+      font-size: 0.75rem;
+      color: #fff;
+      z-index: 2;
+      text-shadow: 0 1px 2px #000;
+    }
+
+    .c-red { background: linear-gradient(145deg, #f87171, #dc2626); }
+    .c-red .val-center { color: #dc2626; }
+
+    .c-blue { background: linear-gradient(145deg, #60a5fa, #1d4ed8); }
+    .c-blue .val-center { color: #1d4ed8; }
+
+    .c-green { background: linear-gradient(145deg, #4ade80, #15803d); }
+    .c-green .val-center { color: #15803d; }
+
+    .c-yellow { background: linear-gradient(145deg, #fde047, #ca8a04); }
+    .c-yellow .val-center { color: #b45309; }
+
+    .c-wild {
+      background: conic-gradient(from 45deg, #ef4444, #2563eb, #16a34a, #eab308, #ef4444);
+    }
+    .c-wild .val-center {
+      background: linear-gradient(90deg, #dc2626, #1d4ed8, #15803d);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-size: 1.3rem;
+    }
+
+    .c-deck {
+      background: radial-gradient(circle, #1e293b 0%, #090d16 100%);
+      border-color: var(--gold);
+    }
+    .c-deck::after {
+      background: linear-gradient(135deg, #ef4444, #b91c1c);
+      border: 2px solid var(--gold);
+    }
+    .c-deck .val-center {
+      color: var(--gold-light);
+      font-size: 0.95rem;
+      transform: rotate(-18deg);
+    }
+
+    /* Bottom Player Dock */
+    .bottom-dock {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      width: 100%;
+      gap: 12px;
+    }
+
+    .my-hand-fan {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: 1;
+      height: 112px;
+      overflow-x: auto;
+      padding: 8px 16px 2px;
+    }
+
+    .my-hand-fan .studio-card {
+      margin-left: -16px;
+    }
+    .my-hand-fan .studio-card:first-child { margin-left: 0; }
+    .my-hand-fan .studio-card.playable {
+      transform: translateY(-10px);
+      box-shadow: 0 12px 24px rgba(251, 191, 36, 0.55);
+      border-color: var(--gold-light);
+    }
+    .my-hand-fan .studio-card:active {
+      transform: translateY(-18px) scale(1.06);
+      z-index: 20;
+    }
+
+    .bono-btn-round {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #ff5f5f, #b91c1c);
+      border: 3.5px solid var(--gold-light);
+      color: #fff;
       font-family: 'Fredoka One', cursive;
       font-size: 1.05rem;
       letter-spacing: 1px;
+      box-shadow: 0 6px 0 #7f1d1d, 0 10px 25px rgba(239,68,68,0.6);
       cursor: pointer;
-      box-shadow: 0 4px 14px rgba(239, 68, 68, 0.5);
+      flex-shrink: 0;
     }
+    .bono-btn-round:active { transform: translateY(4px); }
 
     /* MODALS */
-    .modal-backdrop {
+    .modal-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(0,0,0,0.75);
+      background: rgba(0,0,0,0.78);
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 20px;
-      z-index: 50;
+      z-index: 99;
+      padding: 16px;
     }
-    .modal-backdrop.open { display: flex; }
+    .modal-overlay.open { display: flex; }
 
-    .modal-box {
-      background: #0c2e20;
+    .modal-card {
+      background: #0a291d;
       border: 2px solid var(--gold);
       border-radius: 22px;
-      padding: 22px;
+      padding: 20px 24px;
       width: 100%;
       max-width: 360px;
       text-align: center;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.8);
     }
 
-    .color-choices {
+    .color-wheel {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
-      margin-top: 14px;
+      margin-top: 12px;
     }
-    .color-btn {
+    .cw-btn {
       padding: 14px;
-      border-radius: 12px;
-      border: 2px solid #fff;
-      font-weight: 800;
+      border-radius: 14px;
+      border: 2.5px solid #fff;
+      font-family: 'Fredoka One', cursive;
+      font-size: 1rem;
       color: #fff;
       cursor: pointer;
     }
 
-    input.field {
+    .field-in {
       width: 100%;
-      padding: 11px 12px;
+      padding: 10px 12px;
       border-radius: 10px;
       border: 1px solid rgba(255,255,255,0.25);
-      background: rgba(0,0,0,0.35);
+      background: rgba(0,0,0,0.45);
       color: #fff;
-      margin-bottom: 10px;
+      margin-bottom: 9px;
       font-family: 'Poppins', sans-serif;
     }
   </style>
 </head>
 <body>
 
-  <!-- SCREEN 1: LOGIN -->
-  <div id="loginScreen" class="screen active">
-    <div class="logo-badge">BONO</div>
-    <div class="tagline">ROYAL MULTIPLAYER CARD ARENA</div>
+<div id="appStage">
 
-    <div class="login-card">
-      <button id="fbLoginBtn" class="btn btn-fb" onclick="loginWithFacebook()">
+  <!-- ================= 1. LOGIN SCREEN ================= -->
+  <div id="loginScreen" class="screen active">
+    <div class="brand-hero">
+      <div class="fan-cards-deco">
+        <div class="deco-c">+4</div>
+        <div class="deco-c">7</div>
+        <div class="deco-c">⇄</div>
+        <div class="deco-c">+2</div>
+      </div>
+      <div class="logo-3d">BONO</div>
+      <div class="logo-sub">MULTIPLAYER CARD ARENA</div>
+    </div>
+
+    <div class="login-panel">
+      <button id="fbLoginBtn" class="btn-3d btn-fb" onclick="loginWithFacebook()">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M22.675 0h-21.35c-.732 0-1.325.593-1.325 1.325v21.351c0 .731.593 1.324 1.325 1.324h11.495v-9.294h-3.128v-3.622h3.128v-2.671c0-3.1 1.893-4.788 4.659-4.788 1.325 0 2.463.099 2.795.143v3.24l-1.918.001c-1.504 0-1.795.715-1.795 1.763v2.313h3.587l-.467 3.622h-3.12v9.293h6.116c.73 0 1.323-.593 1.323-1.325v-21.35c0-.732-.593-1.325-1.325-1.325z"/></svg>
         Continue with Facebook
       </button>
 
-      <button class="btn btn-guest" onclick="loginAsGuest()">
-        Play as Guest (5,000 Free Coins)
+      <button class="btn-3d btn-gold" onclick="loginAsGuest()">
+        Play as Guest (5,000 Coins)
       </button>
 
       <div id="authStatus" class="auth-status"></div>
     </div>
   </div>
 
-  <!-- SCREEN 2: LOBBY -->
+  <!-- ================= 2. STUDIO LOBBY ================= -->
   <div id="lobbyScreen" class="screen">
-    <div class="topbar">
-      <div class="profile-pill">
-        <div id="playerAvatar" class="avatar">B</div>
-        <div class="player-meta">
-          <div id="playerName" class="player-name">Player</div>
-          <div id="playerIdText" class="player-id">ID: #0000</div>
+    <div class="hud-top">
+      <div class="user-chip">
+        <div id="playerAvatar" class="avatar-ring">B</div>
+        <div>
+          <div id="playerName" style="font-weight:800;font-size:0.88rem;">Player</div>
+          <div id="playerIdText" style="font-size:0.68rem;color:#a7f3d0;">ID: #0000</div>
         </div>
       </div>
-      <div class="coin-pill">
-        <span>🪙</span>
-        <span id="coinBalance">5,000</span>
+
+      <div class="hud-actions">
+        <button class="icon-pill" onclick="claimDailyBonus()">🎁 Daily +1K</button>
+        <button class="icon-pill" onclick="openModal('adminModal')">👑 Admin Gift</button>
+        <div class="coin-box">🪙 <span id="coinBalance">5,000</span></div>
+        <button class="icon-pill" style="border-color:#f87171;color:#fecaca;" onclick="logoutUser()">Exit</button>
       </div>
     </div>
 
-    <div class="lobby-body">
-      <div class="section-title">
-        <span>Select Betting Table</span>
-        <span style="font-size:0.75rem;color:#a7f3d0;">4 Players • Winner Takes Pot</span>
+    <div class="lobby-center">
+      <!-- Left: 4 Betting Arenas -->
+      <div class="arenas-panel">
+        <div class="panel-hdr">
+          <span>⚡ QUICK PLAY TABLES (4 PLAYERS)</span>
+          <span style="font-size:0.72rem;color:#a7f3d0;">Winner Takes 4x Pot</span>
+        </div>
+        <div class="arena-cards">
+          <div class="arena-item a-bronze" onclick="startBotMatch(500, 'Bronze Arena')">
+            <div class="a-title">BRONZE</div>
+            <div class="a-pot">🏆 2,000</div>
+            <div class="a-fee">Entry: 500</div>
+          </div>
+          <div class="arena-item a-silver" onclick="startBotMatch(2000, 'Silver Club')">
+            <div class="a-title">SILVER</div>
+            <div class="a-pot">🏆 8,000</div>
+            <div class="a-fee">Entry: 2,000</div>
+          </div>
+          <div class="arena-item a-gold" onclick="startBotMatch(10000, 'Gold Royale')">
+            <div class="a-title">GOLD</div>
+            <div class="a-pot">🏆 40,000</div>
+            <div class="a-fee">Entry: 10,000</div>
+          </div>
+          <div class="arena-item a-vip" onclick="startBotMatch(50000, 'Diamond VIP')">
+            <div class="a-title">DIAMOND</div>
+            <div class="a-pot">🏆 200K</div>
+            <div class="a-fee">Entry: 50K</div>
+          </div>
+        </div>
       </div>
 
-      <div class="tier-grid">
-        <div class="tier-card" onclick="startMatch(500, 'Bronze Arena')">
-          <div class="tier-name">Bronze Arena</div>
-          <div class="tier-entry">Entry: 500 Coins</div>
-          <div class="tier-prize">Win: 2,000 🪙</div>
+      <!-- Right: Real-Time Friends & Online Rooms -->
+      <div class="rooms-panel">
+        <div class="panel-hdr">
+          <span>🌐 PLAY WITH FRIENDS (ROOMS)</span>
+          <span style="font-size:0.7rem;color:#4ade80;">● LIVE</span>
         </div>
-        <div class="tier-card" onclick="startMatch(2000, 'Silver Club')">
-          <div class="tier-name">Silver Club</div>
-          <div class="tier-entry">Entry: 2,000 Coins</div>
-          <div class="tier-prize">Win: 8,000 🪙</div>
-        </div>
-        <div class="tier-card" onclick="startMatch(10000, 'Gold Royale')">
-          <div class="tier-name">Gold Royale</div>
-          <div class="tier-entry">Entry: 10,000 Coins</div>
-          <div class="tier-prize">Win: 40,000 🪙</div>
-        </div>
-        <div class="tier-card" onclick="startMatch(50000, 'Diamond VIP')">
-          <div class="tier-name">Diamond VIP</div>
-          <div class="tier-entry">Entry: 50,000 Coins</div>
-          <div class="tier-prize">Win: 200,000 🪙</div>
+        <div class="room-controls">
+          <button class="btn-3d btn-emerald" style="margin-bottom:4px;" onclick="createMultiplayerRoom()">
+            ➕ Create Private Room (1,000 Coins)
+          </button>
+          <div class="join-row">
+            <input id="joinCodeInput" class="room-input" maxlength="6" placeholder="ROOM CODE" />
+            <button class="join-btn" onclick="joinMultiplayerRoom()">JOIN</button>
+          </div>
+          <div id="roomLobbyMsg" style="font-size:0.72rem;color:#fde68a;text-align:center;">
+            Share Room Code with friends to play live together!
+          </div>
         </div>
       </div>
-
-      <div class="lobby-actions">
-        <button class="mini-btn" onclick="claimDailyBonus()">🎁 Daily +1,000 Coins</button>
-        <button class="mini-btn" onclick="openAdminModal()">👑 Admin Gift Panel</button>
-      </div>
-
-      <button class="mini-btn" style="border-color:#f87171;color:#fecaca;" onclick="logoutUser()">Logout / Switch Account</button>
     </div>
   </div>
 
-  <!-- SCREEN 3: GAME TABLE -->
+  <!-- ================= 3. ROOM WAITING LOBBY ================= -->
+  <div id="roomWaitScreen" class="screen">
+    <div class="hud-top" style="width:100%;">
+      <button class="icon-pill" onclick="leaveMultiplayerRoom()">← Leave Room</button>
+      <div style="font-weight:800;color:var(--gold);">PRIVATE MULTIPLAYER TABLE</div>
+      <div class="coin-box">🏆 Pot: <span id="roomPotText">4,000</span></div>
+    </div>
+
+    <div class="room-code-banner">
+      <div style="font-size:0.72rem;color:#a7f3d0;font-weight:700;">SHARE THIS ROOM CODE WITH FRIENDS</div>
+      <div id="displayRoomCode" class="code-digits">------</div>
+      <button class="icon-pill" style="margin-top:4px;border-color:var(--gold);" onclick="copyRoomCode()">📋 Copy Code</button>
+    </div>
+
+    <div id="seatsContainer" class="seats-grid"></div>
+
+    <div style="display:flex;gap:12px;">
+      <button id="startRoomGameBtn" class="btn-3d btn-gold" style="width:260px;margin:0;" onclick="hostStartRoomMatch()">
+        ▶ Start Match (Fill Empty with Bots)
+      </button>
+    </div>
+  </div>
+
+  <!-- ================= 4. LANDSCAPE GAME ARENA ================= -->
   <div id="gameScreen" class="screen">
-    <div class="topbar">
-      <button class="mini-btn" style="padding:6px 12px;" onclick="leaveGame()">← Lobby</button>
-      <div id="arenaTitle" style="font-weight:800;color:var(--gold);font-size:0.9rem;">Bronze Arena</div>
-      <div class="coin-pill"><span>🪙</span><span id="gameCoins">5,000</span></div>
+    <!-- Top Bar & Top Opponent (Seat 2) -->
+    <div class="seat-top">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <button class="icon-pill" onclick="exitArena()">← Lobby</button>
+        <span id="arenaLabel" style="font-size:0.8rem;font-weight:800;color:var(--gold);">Bronze Arena</span>
+      </div>
+
+      <div id="podTop" class="opp-pod">
+        <div id="avTop" class="opp-av">S</div>
+        <div>
+          <div id="nameTop" style="font-size:0.75rem;font-weight:700;">Sara_Queen</div>
+          <div style="font-size:0.65rem;color:#a7f3d0;">Opponent</div>
+        </div>
+        <div id="cntTop" class="card-count-badge">7</div>
+      </div>
+
+      <div class="coin-box" style="padding:4px 12px;font-size:0.82rem;">
+        🏆 <span id="arenaPot">2,000</span> • 🪙 <span id="gameCoins">5,000</span>
+      </div>
     </div>
 
-    <div class="opponents-row">
-      <div id="opp1" class="opp-box">
-        <div class="opp-name">Ali_PK</div>
-        <div class="opp-cards">🃏 7</div>
+    <!-- Middle: Left Opp (Seat 1), Center Table Ring, Right Opp (Seat 3) -->
+    <div class="arena-middle">
+      <div id="podLeft" class="opp-pod">
+        <div id="avLeft" class="opp-av">A</div>
+        <div>
+          <div id="nameLeft" style="font-size:0.75rem;font-weight:700;">Ali_PK</div>
+          <div id="cntLeft" class="card-count-badge" style="display:inline-block;margin-top:2px;">7</div>
+        </div>
       </div>
-      <div id="opp2" class="opp-box">
-        <div class="opp-name">Sara_Queen</div>
-        <div class="opp-cards">🃏 7</div>
+
+      <div id="tableRing" class="center-ring ring-red">
+        <div id="dirPill" class="dir-indicator">↻ CLOCKWISE • RED</div>
+        <div class="studio-card c-deck" onclick="onDrawClicked()">
+          <span class="val-center">BONO</span>
+        </div>
+        <div id="discardCard" class="studio-card c-red">
+          <span class="val-tl">7</span>
+          <span class="val-center">7</span>
+        </div>
       </div>
-      <div id="opp3" class="opp-box">
-        <div class="opp-name">Zain_Pro</div>
-        <div class="opp-cards">🃏 7</div>
+
+      <div id="podRight" class="opp-pod">
+        <div id="avRight" class="opp-av">Z</div>
+        <div>
+          <div id="nameRight" style="font-size:0.75rem;font-weight:700;">Zain_Pro</div>
+          <div id="cntRight" class="card-count-badge" style="display:inline-block;margin-top:2px;">7</div>
+        </div>
       </div>
     </div>
 
-    <div class="table-center">
-      <div id="potDisplay" class="pot-banner">🏆 Pot: 2,000 Coins</div>
-      <div class="piles-area">
-        <div class="uno-card c-back" onclick="playerDrawCard()">DRAW<br>+1</div>
-        <div id="discardPile" class="uno-card c-red">7</div>
+    <!-- Bottom: My Info + Fanned Hand + BONO Button -->
+    <div class="bottom-dock">
+      <div id="myPod" class="opp-pod" style="margin-bottom:8px;">
+        <div id="myArenaAv" class="opp-av">B</div>
+        <div>
+          <div id="myArenaName" style="font-size:0.76rem;font-weight:800;">You</div>
+          <div id="turnBanner" style="font-size:0.68rem;color:var(--gold-light);font-weight:700;">Your Turn!</div>
+        </div>
       </div>
-      <div id="activeColorBadge" class="active-color-pill">Active Color: RED</div>
-    </div>
 
-    <div class="player-area">
-      <div style="display:flex;align-items:center;gap:12px;">
-        <div id="turnText" class="turn-indicator">Your Turn! Play a matching card</div>
-        <button class="bono-shout-btn" onclick="shoutBono()">BONO!</button>
-      </div>
-      <div id="playerHand" class="hand-scroll"></div>
+      <div id="myHandFan" class="my-hand-fan"></div>
+
+      <button class="bono-btn-round" onclick="shoutBono()">BONO!</button>
     </div>
   </div>
 
-  <!-- WILD COLOR MODAL -->
-  <div id="colorModal" class="modal-backdrop">
-    <div class="modal-box">
-      <h3 style="color:var(--gold);margin-bottom:6px;">Choose Next Color</h3>
-      <div class="color-choices">
-        <button class="color-btn c-red" onclick="selectWildColor('red')">RED</button>
-        <button class="color-btn c-blue" onclick="selectWildColor('blue')">BLUE</button>
-        <button class="color-btn c-green" onclick="selectWildColor('green')">GREEN</button>
-        <button class="color-btn c-yellow" style="color:#1c1300;" onclick="selectWildColor('yellow')">YELLOW</button>
+  <!-- WILD COLOR WHEEL MODAL -->
+  <div id="colorModal" class="modal-overlay">
+    <div class="modal-card">
+      <h3 style="color:var(--gold);font-family:'Fredoka One',cursive;letter-spacing:1px;">PICK NEXT COLOR</h3>
+      <div class="color-wheel">
+        <button class="cw-btn c-red" onclick="chooseWildColor('red')">RED</button>
+        <button class="cw-btn c-blue" onclick="chooseWildColor('blue')">BLUE</button>
+        <button class="cw-btn c-green" onclick="chooseWildColor('green')">GREEN</button>
+        <button class="cw-btn c-yellow" style="color:#1a1200;" onclick="chooseWildColor('yellow')">YELLOW</button>
       </div>
     </div>
   </div>
 
-  <!-- ADMIN GIFT PANEL MODAL -->
-  <div id="adminModal" class="modal-backdrop">
-    <div class="modal-box">
-      <h3 style="color:var(--gold);margin-bottom:4px;">👑 Admin Coin Gifting</h3>
-      <p style="font-size:0.78rem;color:#a7f3d0;margin-bottom:12px;">Send free coins to your account or a friend ID</p>
-      <input id="adminPin" type="password" class="field" placeholder="Admin PIN (Default: 7860)" />
-      <input id="giftTargetId" type="text" class="field" placeholder="Player ID or Name (leave empty for self)" />
-      <input id="giftAmount" type="number" class="field" placeholder="Coins Amount (e.g. 10000)" value="10000" />
-      <button class="btn btn-green" onclick="sendAdminGift()">Send Gift Coins</button>
-      <button class="mini-btn" style="width:100%;" onclick="closeModal('adminModal')">Close</button>
+  <!-- ADMIN GIFT MODAL -->
+  <div id="adminModal" class="modal-overlay">
+    <div class="modal-card">
+      <h3 style="color:var(--gold);margin-bottom:4px;">👑 Admin Coin Gift</h3>
+      <p style="font-size:0.74rem;color:#a7f3d0;margin-bottom:10px;">Send instant coins to self or any Player ID</p>
+      <input id="adminPin" type="password" class="field-in" placeholder="Admin PIN (7860)" />
+      <input id="giftTargetId" type="text" class="field-in" placeholder="Target ID (optional)" />
+      <input id="giftAmount" type="number" class="field-in" value="25000" placeholder="Coins Amount" />
+      <button class="btn-3d btn-emerald" onclick="sendAdminGift()">Send Coins</button>
+      <button class="icon-pill" style="width:100%;" onclick="closeModal('adminModal')">Close</button>
     </div>
   </div>
 
-  <!-- MATCH RESULT MODAL -->
-  <div id="resultModal" class="modal-backdrop">
-    <div class="modal-box">
-      <h2 id="resultTitle" style="color:var(--gold);margin-bottom:8px;">You Won!</h2>
-      <p id="resultDesc" style="font-size:0.9rem;margin-bottom:16px;">+2,000 Coins added to your wallet!</p>
-      <button class="btn btn-guest" onclick="closeResultToLobby()">Back to Lobby</button>
+  <!-- VICTORY / RESULT MODAL -->
+  <div id="resultModal" class="modal-overlay">
+    <div class="modal-card">
+      <h2 id="resTitle" style="font-family:'Fredoka One',cursive;color:var(--gold);font-size:1.8rem;margin-bottom:6px;">VICTORY!</h2>
+      <p id="resDesc" style="font-size:0.9rem;margin-bottom:16px;">+2,000 Coins Added!</p>
+      <button class="btn-3d btn-gold" onclick="closeResultModal()">Return to Lobby</button>
     </div>
   </div>
 
-  <!-- DIRECT FACEBOOK OAUTH + FIREBASE CREDENTIAL SYNC (WORKS IN APK WEBVIEW & CHROME) -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import {
-      getAuth,
-      FacebookAuthProvider,
-      signInWithCredential,
-      onAuthStateChanged,
-      signOut
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+</div>
 
-    const META_APP_ID = "1717650946532847";
-    const REDIRECT_URI = "https://wajid231412.github.io/BONO/";
+<!-- FIREBASE AUTH + REALTIME MULTIPLAYER ROOMS + SOUND ENGINE -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import {
+    getAuth,
+    FacebookAuthProvider,
+    signInWithCredential,
+    onAuthStateChanged,
+    signOut
+  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  import {
+    getDatabase,
+    ref,
+    set,
+    get,
+    update,
+    onValue,
+    off,
+    remove
+  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-    const firebaseConfig = {
-      apiKey: "AIzaSyDEEzZ2ezbEC_tLhTUFGF212Js4lCyY7kg",
-      authDomain: "bono-95bd5.firebaseapp.com",
-      projectId: "bono-95bd5",
-      storageBucket: "bono-95bd5.firebasestorage.app",
-      messagingSenderId: "702379260116",
-      appId: "1:702379260116:web:d00770201e277e5befe341"
-    };
+  const META_APP_ID = "1717650946532847";
+  const REDIRECT_URI = "https://wajid231412.github.io/BONO/";
 
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const statusEl = document.getElementById("authStatus");
+  const firebaseConfig = {
+    apiKey: "AIzaSyDEEzZ2ezbEC_tLhTUFGF212Js4lCyY7kg",
+    authDomain: "bono-95bd5.firebaseapp.com",
+    databaseURL: "https://bono-95bd5-default-rtdb.firebaseio.com",
+    projectId: "bono-95bd5",
+    storageBucket: "bono-95bd5.firebasestorage.app",
+    messagingSenderId: "702379260116",
+    appId: "1:702379260116:web:d00770201e277e5befe341"
+  };
 
-    function loadSavedProfile(uid, name, photo, prefix = "FB") {
-      const uidShort = String(uid).slice(0, 6).toUpperCase();
-      const storageKey = "bono_coins_" + uid;
-      let savedCoins = parseInt(localStorage.getItem(storageKey), 10);
-      if (isNaN(savedCoins)) {
-        savedCoins = 10000;
-        localStorage.setItem(storageKey, savedCoins);
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getDatabase(app);
+  const statusEl = document.getElementById("authStatus");
+
+  // Web Audio Studio Sound Effects (Card flick, win chime, alert)
+  const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  window.playSfx = function (type) {
+    try {
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      const now = audioCtx.currentTime;
+      if (type === "card") {
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.exponentialRampToValueAtTime(180, now + 0.08);
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
+        osc.start(now);
+        osc.stop(now + 0.09);
+      } else if (type === "bono") {
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(587, now);
+        osc.frequency.setValueAtTime(880, now + 0.12);
+        gain.gain.setValueAtTime(0.2, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+        osc.start(now);
+        osc.stop(now + 0.36);
+      } else if (type === "win") {
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(523, now);
+        osc.frequency.setValueAtTime(659, now + 0.12);
+        osc.frequency.setValueAtTime(784, now + 0.24);
+        osc.frequency.setValueAtTime(1046, now + 0.36);
+        gain.gain.setValueAtTime(0.22, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.6);
+        osc.start(now);
+        osc.stop(now + 0.62);
       }
-      window.currentUser = {
-        uid: String(uid),
-        name: name || "FB Player",
-        photo: photo || "",
-        idTag: prefix + "-" + uidShort,
-        storageKey
-      };
-      window.coins = savedCoins;
-      localStorage.setItem("bono_fb_session", JSON.stringify({
-        uid: window.currentUser.uid,
-        name: window.currentUser.name,
-        photo: window.currentUser.photo,
-        idTag: window.currentUser.idTag
-      }));
-      statusEl.textContent = "";
-      window.enterLobby();
+    } catch (e) {}
+  };
+
+  function loadSavedProfile(uid, name, photo, prefix = "FB") {
+    const uidShort = String(uid).slice(0, 6).toUpperCase();
+    const storageKey = "bono_coins_" + uid;
+    let savedCoins = parseInt(localStorage.getItem(storageKey), 10);
+    if (isNaN(savedCoins)) {
+      savedCoins = 10000;
+      localStorage.setItem(storageKey, savedCoins);
     }
-
-    // 1. Direct Same-Window Facebook OAuth Redirect (bypasses popup/iframe blocks in Android APK)
-    window.loginWithFacebook = function () {
-      const btn = document.getElementById("fbLoginBtn");
-      btn.disabled = true;
-      statusEl.textContent = "Connecting to Facebook...";
-
-      const stateToken = "bono_" + Math.random().toString(36).slice(2);
-      sessionStorage.setItem("bono_fb_state", stateToken);
-
-      const oauthUrl =
-        "https://www.facebook.com/v20.0/dialog/oauth" +
-        "?client_id=" + encodeURIComponent(META_APP_ID) +
-        "&redirect_uri=" + encodeURIComponent(REDIRECT_URI) +
-        "&response_type=token" +
-        "&scope=" + encodeURIComponent("public_profile") +
-        "&state=" + encodeURIComponent(stateToken);
-
-      window.location.href = oauthUrl;
+    window.currentUser = {
+      uid: String(uid),
+      name: name || "FB Player",
+      photo: photo || "",
+      idTag: prefix + "-" + uidShort,
+      storageKey
     };
+    window.coins = savedCoins;
+    localStorage.setItem("bono_fb_session", JSON.stringify({
+      uid: window.currentUser.uid,
+      name: window.currentUser.name,
+      photo: window.currentUser.photo,
+      idTag: window.currentUser.idTag
+    }));
+    statusEl.textContent = "";
+    window.enterLobby();
+  }
 
-    // 2. Process returned Facebook access_token in URL hash (#access_token=...)
-    async function handleFacebookCallback() {
-      const hash = window.location.hash ? window.location.hash.substring(1) : "";
-      const search = window.location.search ? window.location.search.substring(1) : "";
-      const params = new URLSearchParams(hash || search);
+  window.loginWithFacebook = function () {
+    const btn = document.getElementById("fbLoginBtn");
+    btn.disabled = true;
+    statusEl.textContent = "Connecting to Facebook...";
+    const stateToken = "bono_" + Math.random().toString(36).slice(2);
+    const oauthUrl =
+      "https://www.facebook.com/v20.0/dialog/oauth" +
+      "?client_id=" + encodeURIComponent(META_APP_ID) +
+      "&redirect_uri=" + encodeURIComponent(REDIRECT_URI) +
+      "&response_type=token" +
+      "&scope=" + encodeURIComponent("public_profile") +
+      "&state=" + encodeURIComponent(stateToken);
+    window.location.href = oauthUrl;
+  };
 
-      const errorReason = params.get("error_description") || params.get("error");
-      if (errorReason) {
-        statusEl.textContent = "Facebook: " + decodeURIComponent(errorReason.replace(/\+/g, " "));
-        history.replaceState(null, "", window.location.pathname);
-        return true;
-      }
+  async function handleFacebookCallback() {
+    const hash = window.location.hash ? window.location.hash.substring(1) : "";
+    const search = window.location.search ? window.location.search.substring(1) : "";
+    const params = new URLSearchParams(hash || search);
 
-      const accessToken = params.get("access_token");
-      if (!accessToken) return false;
-
-      statusEl.textContent = "Loading Facebook profile...";
+    const errorReason = params.get("error_description") || params.get("error");
+    if (errorReason) {
+      statusEl.textContent = "Facebook: " + decodeURIComponent(errorReason.replace(/\+/g, " "));
       history.replaceState(null, "", window.location.pathname);
-
-      try {
-        // Fetch real Facebook profile directly from Graph API
-        const graphRes = await fetch(
-          "https://graph.facebook.com/me?fields=id,name,picture.type(large)&access_token=" +
-          encodeURIComponent(accessToken)
-        );
-        const fbData = await graphRes.json();
-
-        // Also sync with Firebase Auth in background
-        try {
-          const credential = FacebookAuthProvider.credential(accessToken);
-          await signInWithCredential(auth, credential);
-        } catch (fbAuthErr) {
-          console.warn("Firebase credential sync notice:", fbAuthErr);
-        }
-
-        if (fbData && fbData.id) {
-          const picUrl = fbData.picture && fbData.picture.data ? fbData.picture.data.url : "";
-          loadSavedProfile(fbData.id, fbData.name, picUrl, "FB");
-          return true;
-        }
-      } catch (e) {
-        statusEl.textContent = "Could not load Facebook profile. Please try again.";
-      }
       return true;
     }
 
-    // Boot check: callback token -> existing Firebase user -> saved local session
-    (async function initAuth() {
-      const handled = await handleFacebookCallback();
-      if (handled) return;
+    const accessToken = params.get("access_token");
+    if (!accessToken) return false;
 
-      const savedSession = localStorage.getItem("bono_fb_session");
-      if (savedSession) {
-        try {
-          const parsed = JSON.parse(savedSession);
-          if (parsed && parsed.uid) {
-            loadSavedProfile(parsed.uid, parsed.name, parsed.photo, "FB");
-            return;
-          }
-        } catch (e) {}
-      }
+    statusEl.textContent = "Loading Facebook profile...";
+    history.replaceState(null, "", window.location.pathname);
 
-      onAuthStateChanged(auth, (user) => {
-        if (user && !window.currentUser) {
-          loadSavedProfile(user.uid, user.displayName, user.photoURL, "FB");
-        }
-      });
-    })();
-
-    window.firebaseLogout = async function () {
-      localStorage.removeItem("bono_fb_session");
+    try {
+      const graphRes = await fetch(
+        "https://graph.facebook.com/me?fields=id,name,picture.type(large)&access_token=" +
+        encodeURIComponent(accessToken)
+      );
+      const fbData = await graphRes.json();
       try {
-        await signOut(auth);
+        const credential = FacebookAuthProvider.credential(accessToken);
+        await signInWithCredential(auth, credential);
       } catch (e) {}
-    };
-  </script>
 
-  <!-- GAME ENGINE -->
-  <script>
-    window.currentUser = null;
-    window.coins = 5000;
-    let currentBet = 500;
-    let deck = [];
-    let hands = [[], [], [], []];
-    let discardTop = null;
-    let activeColor = "red";
-    let turn = 0;
-    let direction = 1;
-    let pendingWildIndex = null;
-    let saidBono = false;
-    let gameActive = false;
-
-    const COLORS = ["red", "blue", "green", "yellow"];
-    const VALUES = ["0","1","2","3","4","5","6","7","8","9","Skip","Reverse","+2"];
-
-    function showScreen(id) {
-      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
-      document.getElementById(id).classList.add("active");
-    }
-
-    function updateCoinUI() {
-      const formatted = window.coins.toLocaleString();
-      document.getElementById("coinBalance").textContent = formatted;
-      document.getElementById("gameCoins").textContent = formatted;
-      if (window.currentUser && window.currentUser.storageKey) {
-        localStorage.setItem(window.currentUser.storageKey, window.coins);
+      if (fbData && fbData.id) {
+        const picUrl = fbData.picture && fbData.picture.data ? fbData.picture.data.url : "";
+        loadSavedProfile(fbData.id, fbData.name, picUrl, "FB");
+        return true;
       }
+    } catch (e) {
+      statusEl.textContent = "Profile load failed. Tap Continue with Facebook again.";
     }
+    return true;
+  }
 
-    function loginAsGuest() {
-      let guestCoins = parseInt(localStorage.getItem("bono_guest_coins"), 10);
-      if (isNaN(guestCoins)) {
-        guestCoins = 5000;
-        localStorage.setItem("bono_guest_coins", guestCoins);
-      }
-      window.currentUser = {
-        uid: "guest",
-        name: "Guest_" + Math.floor(1000 + Math.random() * 9000),
-        photo: "",
-        idTag: "GUEST-786",
-        storageKey: "bono_guest_coins"
-      };
-      window.coins = guestCoins;
-      enterLobby();
-    }
+  (async function initAuth() {
+    const handled = await handleFacebookCallback();
+    if (handled) return;
 
-    window.enterLobby = function () {
-      document.getElementById("playerName").textContent = window.currentUser.name;
-      document.getElementById("playerIdText").textContent = "ID: " + window.currentUser.idTag;
-      const avatarEl = document.getElementById("playerAvatar");
-      if (window.currentUser.photo) {
-        avatarEl.innerHTML = `<img src="${window.currentUser.photo}" alt="Avatar">`;
-      } else {
-        avatarEl.textContent = window.currentUser.name.charAt(0).toUpperCase();
-      }
-      updateCoinUI();
-      showScreen("lobbyScreen");
-    };
-
-    async function logoutUser() {
-      if (window.firebaseLogout) await window.firebaseLogout();
-      window.currentUser = null;
-      const btn = document.getElementById("fbLoginBtn");
-      if (btn) btn.disabled = false;
-      document.getElementById("authStatus").textContent = "";
-      showScreen("loginScreen");
-    }
-
-    function claimDailyBonus() {
-      const today = new Date().toDateString();
-      if (localStorage.getItem("bono_daily_claim") === today) {
-        alert("Daily bonus already claimed today! Come back tomorrow.");
-        return;
-      }
-      localStorage.setItem("bono_daily_claim", today);
-      window.coins += 1000;
-      updateCoinUI();
-      alert("🎁 +1,000 Daily Bonus Coins added!");
-    }
-
-    function openAdminModal() {
-      document.getElementById("adminModal").classList.add("open");
-    }
-
-    function closeModal(id) {
-      document.getElementById(id).classList.remove("open");
-    }
-
-    function sendAdminGift() {
-      const pin = document.getElementById("adminPin").value.trim();
-      const amount = parseInt(document.getElementById("giftAmount").value, 10);
-      const target = document.getElementById("giftTargetId").value.trim();
-      if (pin !== "7860") {
-        alert("Invalid Admin PIN!");
-        return;
-      }
-      if (isNaN(amount) || amount <= 0) {
-        alert("Enter a valid coin amount.");
-        return;
-      }
-      window.coins += amount;
-      updateCoinUI();
-      closeModal("adminModal");
-      alert(`👑 Admin Gift Sent: +${amount.toLocaleString()} Coins${target ? " to " + target : ""}!`);
-    }
-
-    // DECK & MATCH LOGIC
-    function buildDeck() {
-      const d = [];
-      COLORS.forEach(c => {
-        VALUES.forEach(v => {
-          d.push({ color: c, value: v });
-          if (v !== "0") d.push({ color: c, value: v });
-        });
-      });
-      for (let i = 0; i < 4; i++) {
-        d.push({ color: "wild", value: "Wild" });
-        d.push({ color: "wild", value: "+4" });
-      }
-      for (let i = d.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [d[i], d[j]] = [d[j], d[i]];
-      }
-      return d;
-    }
-
-    function drawFromDeck() {
-      if (deck.length === 0) deck = buildDeck();
-      return deck.pop();
-    }
-
-    function startMatch(entryFee, arenaName) {
-      if (window.coins < entryFee) {
-        alert("Not enough coins! Claim Daily Bonus or use Admin Gift Panel.");
-        return;
-      }
-      window.coins -= entryFee;
-      updateCoinUI();
-      currentBet = entryFee;
-      document.getElementById("arenaTitle").textContent = arenaName;
-      document.getElementById("potDisplay").textContent = `🏆 Pot: ${(entryFee * 4).toLocaleString()} Coins`;
-
-      deck = buildDeck();
-      hands = [[], [], [], []];
-      for (let i = 0; i < 7; i++) {
-        for (let p = 0; p < 4; p++) {
-          hands[p].push(drawFromDeck());
-        }
-      }
-      do {
-        discardTop = drawFromDeck();
-      } while (discardTop.color === "wild");
-
-      activeColor = discardTop.color;
-      turn = 0;
-      direction = 1;
-      saidBono = false;
-      gameActive = true;
-
-      showScreen("gameScreen");
-      renderTable();
-    }
-
-    function canPlay(card) {
-      return card.color === "wild" || card.color === activeColor || card.value === discardTop.value;
-    }
-
-    function renderTable() {
-      const pile = document.getElementById("discardPile");
-      pile.className = "uno-card c-" + (discardTop.color === "wild" ? activeColor : discardTop.color);
-      pile.innerHTML = `<span class="corner">${discardTop.value}</span>${discardTop.value}`;
-
-      const badge = document.getElementById("activeColorBadge");
-      badge.textContent = "Active Color: " + activeColor.toUpperCase();
-
-      for (let b = 1; b <= 3; b++) {
-        const box = document.getElementById("opp" + b);
-        box.classList.toggle("active-turn", turn === b);
-        box.querySelector(".opp-cards").textContent = "🃏 " + hands[b].length;
-      }
-
-      document.getElementById("turnText").textContent =
-        turn === 0 ? "Your Turn! Play a matching card" : `Opponent ${turn} is thinking...`;
-
-      const handEl = document.getElementById("playerHand");
-      handEl.innerHTML = "";
-      hands[0].forEach((card, idx) => {
-        const div = document.createElement("div");
-        div.className = "uno-card c-" + card.color;
-        div.innerHTML = `<span class="corner">${card.value}</span>${card.value}`;
-        div.onclick = () => playPlayerCard(idx);
-        handEl.appendChild(div);
-      });
-    }
-
-    function shoutBono() {
-      if (hands[0].length <= 2) {
-        saidBono = true;
-        document.getElementById("turnText").textContent = "🔥 BONO Called! Safe!";
-      } else {
-        document.getElementById("turnText").textContent = "Call BONO when you have 1 or 2 cards!";
-      }
-    }
-
-    function playPlayerCard(idx) {
-      if (!gameActive || turn !== 0) return;
-      const card = hands[0][idx];
-      if (!canPlay(card)) {
-        document.getElementById("turnText").textContent = "Card doesn't match color or number!";
-        return;
-      }
-
-      hands[0].splice(idx, 1);
-      discardTop = card;
-
-      if (hands[0].length === 1 && !saidBono) {
-        hands[0].push(drawFromDeck(), drawFromDeck());
-        alert("Forgot to press BONO! +2 Penalty Cards!");
-      }
-      if (hands[0].length > 1) saidBono = false;
-
-      if (hands[0].length === 0) {
-        endMatch(true);
-        return;
-      }
-
-      if (card.color === "wild") {
-        pendingWildIndex = card.value;
-        document.getElementById("colorModal").classList.add("open");
-        renderTable();
-        return;
-      }
-
-      activeColor = card.color;
-      applyCardEffectAndAdvance(card.value);
-    }
-
-    function selectWildColor(color) {
-      activeColor = color;
-      closeModal("colorModal");
-      const val = pendingWildIndex;
-      pendingWildIndex = null;
-      applyCardEffectAndAdvance(val);
-    }
-
-    function playerDrawCard() {
-      if (!gameActive || turn !== 0) return;
-      hands[0].push(drawFromDeck());
-      saidBono = false;
-      advanceTurn(1);
-    }
-
-    function nextPlayerIndex(step = 1) {
-      return (turn + direction * step + 40) % 4;
-    }
-
-    function applyCardEffectAndAdvance(val) {
-      if (val === "Reverse") {
-        direction *= -1;
-        advanceTurn(1);
-      } else if (val === "Skip") {
-        advanceTurn(2);
-      } else if (val === "+2") {
-        const target = nextPlayerIndex(1);
-        hands[target].push(drawFromDeck(), drawFromDeck());
-        advanceTurn(2);
-      } else if (val === "+4") {
-        const target = nextPlayerIndex(1);
-        hands[target].push(drawFromDeck(), drawFromDeck(), drawFromDeck(), drawFromDeck());
-        advanceTurn(2);
-      } else {
-        advanceTurn(1);
-      }
-    }
-
-    function advanceTurn(steps) {
-      turn = nextPlayerIndex(steps);
-      renderTable();
-      if (gameActive && turn !== 0) {
-        setTimeout(botPlay, 850);
-      }
-    }
-
-    function botPlay() {
-      if (!gameActive || turn === 0) return;
-      const hand = hands[turn];
-      const playableIdx = hand.findIndex(c => canPlay(c));
-      if (playableIdx !== -1) {
-        const card = hand.splice(playableIdx, 1)[0];
-        discardTop = card;
-        if (hand.length === 0) {
-          endMatch(false);
+    const savedSession = localStorage.getItem("bono_fb_session");
+    if (savedSession) {
+      try {
+        const parsed = JSON.parse(savedSession);
+        if (parsed && parsed.uid) {
+          loadSavedProfile(parsed.uid, parsed.name, parsed.photo, "FB");
           return;
         }
-        if (card.color === "wild") {
-          activeColor = COLORS[Math.floor(Math.random() * COLORS.length)];
-        } else {
-          activeColor = card.color;
+      } catch (e) {}
+    }
+
+    onAuthStateChanged(auth, (user) => {
+      if (user && !window.currentUser) {
+        loadSavedProfile(user.uid, user.displayName, user.photoURL, "FB");
+      }
+    });
+  })();
+
+  window.firebaseLogout = async function () {
+    localStorage.removeItem("bono_fb_session");
+    try { await signOut(auth); } catch (e) {}
+  };
+
+  /* ================= REAL-TIME MULTIPLAYER ROOMS ENGINE ================= */
+  let activeRoomRef = null;
+  window.mpState = {
+    isMultiplayer: false,
+    roomCode: null,
+    mySeat: 0,
+    isHost: false,
+    roomData: null
+  };
+
+  function generateRoomCode() {
+    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    let code = "";
+    for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
+    return code;
+  }
+
+  window.createMultiplayerRoom = async function () {
+    const entryFee = 1000;
+    if (window.coins < entryFee) {
+      alert("Need 1,000 Coins to create a room!");
+      return;
+    }
+    const msgEl = document.getElementById("roomLobbyMsg");
+    msgEl.textContent = "Creating live room...";
+
+    const code = generateRoomCode();
+    const roomRef = ref(db, "rooms/" + code);
+    const initialRoom = {
+      code,
+      status: "waiting",
+      bet: entryFee,
+      hostUid: window.currentUser.uid,
+      players: {
+        0: {
+          uid: window.currentUser.uid,
+          name: window.currentUser.name,
+          photo: window.currentUser.photo || "",
+          isBot: false
         }
-        applyCardEffectAndAdvance(card.value);
+      }
+    };
+
+    try {
+      await set(roomRef, initialRoom);
+      window.coins -= entryFee;
+      window.updateCoinUI();
+      subscribeToRoom(code, 0, true);
+    } catch (err) {
+      msgEl.textContent = "Realtime DB error: Enable Realtime Database in Firebase Console.";
+    }
+  };
+
+  window.joinMultiplayerRoom = async function () {
+    const code = document.getElementById("joinCodeInput").value.trim().toUpperCase();
+    const msgEl = document.getElementById("roomLobbyMsg");
+    if (code.length < 4) {
+      msgEl.textContent = "Enter a valid 6-digit Room Code.";
+      return;
+    }
+    const roomRef = ref(db, "rooms/" + code);
+    try {
+      const snap = await get(roomRef);
+      if (!snap.exists()) {
+        msgEl.textContent = "Room not found! Check code.";
+        return;
+      }
+      const data = snap.val();
+      if (data.status !== "waiting") {
+        msgEl.textContent = "Match already started in this room!";
+        return;
+      }
+      if (window.coins < (data.bet || 1000)) {
+        alert("Not enough coins for this room!");
+        return;
+      }
+      const players = data.players || {};
+      let freeSeat = -1;
+      for (let s = 0; s < 4; s++) {
+        if (!players[s]) { freeSeat = s; break; }
+      }
+      if (freeSeat === -1) {
+        msgEl.textContent = "Room is full (4/4 players)!";
+        return;
+      }
+
+      window.coins -= (data.bet || 1000);
+      window.updateCoinUI();
+
+      await update(ref(db, `rooms/${code}/players/${freeSeat}`), {
+        uid: window.currentUser.uid,
+        name: window.currentUser.name,
+        photo: window.currentUser.photo || "",
+        isBot: false
+      });
+
+      subscribeToRoom(code, freeSeat, false);
+    } catch (e) {
+      msgEl.textContent = "Could not join room. Check connection.";
+    }
+  };
+
+  function subscribeToRoom(code, mySeat, isHost) {
+    if (activeRoomRef) off(activeRoomRef);
+    window.mpState = { isMultiplayer: true, roomCode: code, mySeat, isHost, roomData: null };
+    document.getElementById("displayRoomCode").textContent = code;
+    document.getElementById("startRoomGameBtn").style.display = isHost ? "flex" : "none";
+    window.showScreen("roomWaitScreen");
+
+    activeRoomRef = ref(db, "rooms/" + code);
+    onValue(activeRoomRef, (snap) => {
+      if (!snap.exists()) {
+        window.mpState.isMultiplayer = false;
+        window.showScreen("lobbyScreen");
+        return;
+      }
+      const data = snap.val();
+      window.mpState.roomData = data;
+      document.getElementById("roomPotText").textContent = ((data.bet || 1000) * 4).toLocaleString();
+
+      if (data.status === "waiting") {
+        renderWaitingSeats(data.players || {});
+      } else if (data.status === "playing" || data.status === "finished") {
+        window.syncMultiplayerTable(data);
+      }
+    });
+  }
+
+  function renderWaitingSeats(players) {
+    const box = document.getElementById("seatsContainer");
+    box.innerHTML = "";
+    for (let s = 0; s < 4; s++) {
+      const p = players[s];
+      const div = document.createElement("div");
+      div.className = "seat-card" + (p ? " occupied" : "");
+      if (p) {
+        div.innerHTML = `
+          <div class="avatar-ring">${p.photo ? `<img src="${p.photo}">` : p.name.charAt(0)}</div>
+          <div style="font-weight:800;font-size:0.82rem;">${p.name}</div>
+          <div style="font-size:0.68rem;color:#4ade80;">Ready (Seat ${s + 1})</div>
+        `;
       } else {
-        hand.push(drawFromDeck());
-        advanceTurn(1);
+        div.innerHTML = `
+          <div class="avatar-ring" style="opacity:0.4;">?</div>
+          <div style="font-size:0.78rem;color:#94a3b8;">Waiting...</div>
+          <div style="font-size:0.65rem;color:#64748b;">Empty Seat</div>
+        `;
+      }
+      box.appendChild(div);
+    }
+  }
+
+  window.hostStartRoomMatch = async function () {
+    if (!window.mpState.isHost || !window.mpState.roomData) return;
+    const data = window.mpState.roomData;
+    const players = { ...(data.players || {}) };
+    const botNames = ["Hamza_VIP", "Ayesha_Pro", "Bilal_King", "Usman_Star"];
+    for (let s = 0; s < 4; s++) {
+      if (!players[s]) {
+        players[s] = { uid: "bot_" + s, name: botNames[s], photo: "", isBot: true };
       }
     }
 
-    function endMatch(playerWon) {
+    const deck = window.buildFreshDeck();
+    const hands = { 0: [], 1: [], 2: [], 3: [] };
+    for (let i = 0; i < 7; i++) {
+      for (let s = 0; s < 4; s++) hands[s].push(deck.pop());
+    }
+    let topCard = deck.pop();
+    while (topCard.color === "wild") topCard = deck.pop();
+
+    await update(ref(db, "rooms/" + window.mpState.roomCode), {
+      status: "playing",
+      players,
+      deck,
+      hands,
+      discardTop: topCard,
+      activeColor: topCard.color,
+      turn: 0,
+      direction: 1,
+      winnerSeat: -1
+    });
+  };
+
+  window.pushMultiplayerMove = async function (patch) {
+    if (!window.mpState.roomCode) return;
+    await update(ref(db, "rooms/" + window.mpState.roomCode), patch);
+  };
+
+  window.leaveMultiplayerRoom = async function () {
+    if (activeRoomRef) off(activeRoomRef);
+    if (window.mpState.roomCode && window.mpState.isHost) {
+      try { await remove(ref(db, "rooms/" + window.mpState.roomCode)); } catch (e) {}
+    }
+    window.mpState.isMultiplayer = false;
+    window.showScreen("lobbyScreen");
+  };
+</script>
+
+<!-- GAME ENGINE (SUPPORTS BOTH BOT ARENA & REAL-TIME MULTIPLAYER ROOMS) -->
+<script>
+  window.currentUser = null;
+  window.coins = 5000;
+  let currentBet = 500;
+  let deck = [];
+  let hands = [[], [], [], []];
+  let playersMeta = [];
+  let discardTop = null;
+  let activeColor = "red";
+  let turn = 0;
+  let direction = 1;
+  let pendingWildVal = null;
+  let saidBono = false;
+  let gameActive = false;
+
+  const COLORS = ["red", "blue", "green", "yellow"];
+  const VALUES = ["0","1","2","3","4","5","6","7","8","9","Skip","Reverse","+2"];
+
+  window.showScreen = function (id) {
+    document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+    document.getElementById(id).classList.add("active");
+  };
+
+  window.updateCoinUI = function () {
+    const formatted = window.coins.toLocaleString();
+    document.getElementById("coinBalance").textContent = formatted;
+    document.getElementById("gameCoins").textContent = formatted;
+    if (window.currentUser && window.currentUser.storageKey) {
+      localStorage.setItem(window.currentUser.storageKey, window.coins);
+    }
+  };
+
+  function loginAsGuest() {
+    let guestCoins = parseInt(localStorage.getItem("bono_guest_coins"), 10);
+    if (isNaN(guestCoins)) {
+      guestCoins = 5000;
+      localStorage.setItem("bono_guest_coins", guestCoins);
+    }
+    window.currentUser = {
+      uid: "guest",
+      name: "Guest_" + Math.floor(1000 + Math.random() * 9000),
+      photo: "",
+      idTag: "GUEST-786",
+      storageKey: "bono_guest_coins"
+    };
+    window.coins = guestCoins;
+    enterLobby();
+  }
+
+  window.enterLobby = function () {
+    document.getElementById("playerName").textContent = window.currentUser.name;
+    document.getElementById("playerIdText").textContent = "ID: " + window.currentUser.idTag;
+    const avatarEl = document.getElementById("playerAvatar");
+    if (window.currentUser.photo) {
+      avatarEl.innerHTML = `<img src="${window.currentUser.photo}" alt="DP">`;
+    } else {
+      avatarEl.textContent = window.currentUser.name.charAt(0).toUpperCase();
+    }
+    updateCoinUI();
+    showScreen("lobbyScreen");
+  };
+
+  async function logoutUser() {
+    if (window.firebaseLogout) await window.firebaseLogout();
+    window.currentUser = null;
+    const btn = document.getElementById("fbLoginBtn");
+    if (btn) btn.disabled = false;
+    showScreen("loginScreen");
+  }
+
+  function claimDailyBonus() {
+    const today = new Date().toDateString();
+    if (localStorage.getItem("bono_daily_claim") === today) {
+      alert("Daily bonus already claimed today!");
+      return;
+    }
+    localStorage.setItem("bono_daily_claim", today);
+    window.coins += 1000;
+    updateCoinUI();
+    window.playSfx("win");
+    alert("🎁 +1,000 Daily Bonus Coins added!");
+  }
+
+  function openModal(id) { document.getElementById(id).classList.add("open"); }
+  function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+  function sendAdminGift() {
+    const pin = document.getElementById("adminPin").value.trim();
+    const amount = parseInt(document.getElementById("giftAmount").value, 10);
+    if (pin !== "7860") { alert("Invalid Admin PIN!"); return; }
+    if (isNaN(amount) || amount <= 0) return;
+    window.coins += amount;
+    updateCoinUI();
+    closeModal("adminModal");
+    window.playSfx("win");
+    alert(`👑 +${amount.toLocaleString()} Coins added!`);
+  }
+
+  function copyRoomCode() {
+    const code = document.getElementById("displayRoomCode").textContent;
+    if (navigator.clipboard) navigator.clipboard.writeText(code);
+    alert("Room Code Copied: " + code);
+  }
+
+  window.buildFreshDeck = function () {
+    const d = [];
+    COLORS.forEach(c => {
+      VALUES.forEach(v => {
+        d.push({ color: c, value: v });
+        if (v !== "0") d.push({ color: c, value: v });
+      });
+    });
+    for (let i = 0; i < 4; i++) {
+      d.push({ color: "wild", value: "Wild" });
+      d.push({ color: "wild", value: "+4" });
+    }
+    for (let i = d.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [d[i], d[j]] = [d[j], d[i]];
+    }
+    return d;
+  };
+
+  function drawOne() {
+    if (!deck || deck.length === 0) deck = window.buildFreshDeck();
+    return deck.pop();
+  }
+
+  /* START SOLO/BOT ARENA MATCH */
+  function startBotMatch(entryFee, arenaName) {
+    if (window.coins < entryFee) {
+      alert("Not enough coins! Claim Daily Bonus or use Admin Gift.");
+      return;
+    }
+    window.mpState.isMultiplayer = false;
+    window.coins -= entryFee;
+    updateCoinUI();
+    currentBet = entryFee;
+
+    document.getElementById("arenaLabel").textContent = arenaName;
+    document.getElementById("arenaPot").textContent = (entryFee * 4).toLocaleString();
+
+    playersMeta = [
+      { name: window.currentUser.name, photo: window.currentUser.photo, isBot: false },
+      { name: "Ali_PK", photo: "", isBot: true },
+      { name: "Sara_Queen", photo: "", isBot: true },
+      { name: "Zain_Pro", photo: "", isBot: true }
+    ];
+
+    deck = window.buildFreshDeck();
+    hands = [[], [], [], []];
+    for (let i = 0; i < 7; i++) {
+      for (let p = 0; p < 4; p++) hands[p].push(drawOne());
+    }
+    do { discardTop = drawOne(); } while (discardTop.color === "wild");
+
+    activeColor = discardTop.color;
+    turn = 0;
+    direction = 1;
+    saidBono = false;
+    gameActive = true;
+
+    showScreen("gameScreen");
+    renderStudioArena(0);
+  }
+
+  /* SYNC LIVE MULTIPLAYER ROOM STATE */
+  window.syncMultiplayerTable = function (data) {
+    currentBet = data.bet || 1000;
+    document.getElementById("arenaLabel").textContent = "Room #" + data.code;
+    document.getElementById("arenaPot").textContent = (currentBet * 4).toLocaleString();
+
+    playersMeta = [0, 1, 2, 3].map(i => data.players[i] || { name: "Bot", photo: "", isBot: true });
+    deck = data.deck || [];
+    hands = [0, 1, 2, 3].map(i => (data.hands && data.hands[i]) ? data.hands[i] : []);
+    discardTop = data.discardTop;
+    activeColor = data.activeColor || "red";
+    turn = data.turn || 0;
+    direction = data.direction || 1;
+    gameActive = (data.status === "playing");
+
+    if (!document.getElementById("gameScreen").classList.contains("active")) {
+      showScreen("gameScreen");
+    }
+
+    const mySeat = window.mpState.mySeat;
+    renderStudioArena(mySeat);
+
+    if (data.status === "finished") {
       gameActive = false;
-      const prize = currentBet * 4;
-      if (playerWon) {
-        window.coins += prize;
-        updateCoinUI();
-        document.getElementById("resultTitle").textContent = "🏆 You Won!";
-        document.getElementById("resultDesc").textContent = `+${prize.toLocaleString()} Coins added to your wallet!`;
+      const won = (data.winnerSeat === mySeat);
+      finishGameModal(won, playersMeta[data.winnerSeat]?.name || "Player");
+      return;
+    }
+
+    // Host runs bot turns automatically in multiplayer rooms
+    if (gameActive && window.mpState.isHost && playersMeta[turn]?.isBot) {
+      setTimeout(() => runBotTurn(turn), 900);
+    }
+  };
+
+  function canPlayCard(card) {
+    return card.color === "wild" || card.color === activeColor || card.value === discardTop.value;
+  }
+
+  function renderStudioArena(mySeat) {
+    // Rotate seats around table so mySeat is always at bottom
+    const leftSeat = (mySeat + 1) % 4;
+    const topSeat  = (mySeat + 2) % 4;
+    const rightSeat = (mySeat + 3) % 4;
+
+    setPodUI("Left", leftSeat);
+    setPodUI("Top", topSeat);
+    setPodUI("Right", rightSeat);
+
+    const myPod = document.getElementById("myPod");
+    myPod.classList.toggle("turn-glow", turn === mySeat);
+    document.getElementById("myArenaName").textContent = playersMeta[mySeat].name;
+    const myAv = document.getElementById("myArenaAv");
+    myAv.innerHTML = playersMeta[mySeat].photo
+      ? `<img src="${playersMeta[mySeat].photo}">`
+      : playersMeta[mySeat].name.charAt(0).toUpperCase();
+
+    document.getElementById("turnBanner").textContent =
+      turn === mySeat ? "🔥 YOUR TURN!" : `${playersMeta[turn].name}'s Turn...`;
+
+    // Center Ring & Discard Pile
+    const ring = document.getElementById("tableRing");
+    ring.className = "center-ring ring-" + activeColor;
+    document.getElementById("dirPill").textContent =
+      `${direction === 1 ? "↻ CLOCKWISE" : "↺ REVERSE"} • ${activeColor.toUpperCase()}`;
+
+    const discEl = document.getElementById("discardCard");
+    const showCol = discardTop.color === "wild" ? activeColor : discardTop.color;
+    discEl.className = "studio-card c-" + showCol;
+    discEl.innerHTML = `<span class="val-tl">${discardTop.value}</span><span class="val-center">${discardTop.value}</span>`;
+
+    // Render My Hand
+    const fanEl = document.getElementById("myHandFan");
+    fanEl.innerHTML = "";
+    const myCards = hands[mySeat] || [];
+    myCards.forEach((card, idx) => {
+      const el = document.createElement("div");
+      const isPlayable = (turn === mySeat && canPlayCard(card));
+      el.className = `studio-card c-${card.color}${isPlayable ? " playable" : ""}`;
+      el.innerHTML = `<span class="val-tl">${card.value}</span><span class="val-center">${card.value}</span>`;
+      el.onclick = () => onCardClicked(idx);
+      fanEl.appendChild(el);
+    });
+  }
+
+  function setPodUI(pos, seatIdx) {
+    const p = playersMeta[seatIdx];
+    const pod = document.getElementById("pod" + pos);
+    pod.classList.toggle("turn-glow", turn === seatIdx);
+    document.getElementById("name" + pos).textContent = p.name;
+    document.getElementById("cnt" + pos).textContent = (hands[seatIdx] || []).length;
+    const av = document.getElementById("av" + pos);
+    av.innerHTML = p.photo ? `<img src="${p.photo}">` : p.name.charAt(0).toUpperCase();
+  }
+
+  function shoutBono() {
+    const mySeat = window.mpState.isMultiplayer ? window.mpState.mySeat : 0;
+    if ((hands[mySeat] || []).length <= 2) {
+      saidBono = true;
+      window.playSfx("bono");
+      document.getElementById("turnBanner").textContent = "🔥 BONO CALLED!";
+    } else {
+      document.getElementById("turnBanner").textContent = "Press BONO at 1-2 cards!";
+    }
+  }
+
+  function onCardClicked(idx) {
+    const mySeat = window.mpState.isMultiplayer ? window.mpState.mySeat : 0;
+    if (!gameActive || turn !== mySeat) return;
+
+    const myHand = hands[mySeat];
+    const card = myHand[idx];
+    if (!canPlayCard(card)) {
+      document.getElementById("turnBanner").textContent = "Match Color or Number!";
+      return;
+    }
+
+    window.playSfx("card");
+    myHand.splice(idx, 1);
+    discardTop = card;
+
+    if (myHand.length === 1 && !saidBono) {
+      myHand.push(drawOne(), drawOne());
+      alert("Forgot to shout BONO! +2 Penalty Cards!");
+    }
+    if (myHand.length > 1) saidBono = false;
+
+    if (myHand.length === 0) {
+      concludeTurnState(mySeat, card.value, mySeat);
+      return;
+    }
+
+    if (card.color === "wild") {
+      pendingWildVal = card.value;
+      openModal("colorModal");
+      return;
+    }
+
+    activeColor = card.color;
+    concludeTurnState(mySeat, card.value, -1);
+  }
+
+  function chooseWildColor(color) {
+    const mySeat = window.mpState.isMultiplayer ? window.mpState.mySeat : 0;
+    activeColor = color;
+    closeModal("colorModal");
+    const val = pendingWildVal;
+    pendingWildVal = null;
+    concludeTurnState(mySeat, val, -1);
+  }
+
+  function onDrawClicked() {
+    const mySeat = window.mpState.isMultiplayer ? window.mpState.mySeat : 0;
+    if (!gameActive || turn !== mySeat) return;
+    window.playSfx("card");
+    hands[mySeat].push(drawOne());
+    saidBono = false;
+    concludeTurnState(mySeat, "DRAW", -1);
+  }
+
+  function nextSeat(current, steps = 1) {
+    return (current + direction * steps + 40) % 4;
+  }
+
+  async function concludeTurnState(actorSeat, cardVal, winnerSeat) {
+    if (winnerSeat !== -1) {
+      if (window.mpState.isMultiplayer) {
+        await window.pushMultiplayerMove({
+          status: "finished",
+          winnerSeat,
+          hands,
+          discardTop,
+          activeColor
+        });
       } else {
-        document.getElementById("resultTitle").textContent = "Match Over";
-        document.getElementById("resultDesc").textContent = `Opponent ${turn} finished first! Try again.`;
+        gameActive = false;
+        finishGameModal(winnerSeat === 0, playersMeta[winnerSeat].name);
       }
-      document.getElementById("resultModal").classList.add("open");
+      return;
     }
 
-    function closeResultToLobby() {
-      closeModal("resultModal");
-      showScreen("lobbyScreen");
+    let step = 1;
+    if (cardVal === "Reverse") {
+      direction *= -1;
+    } else if (cardVal === "Skip") {
+      step = 2;
+    } else if (cardVal === "+2") {
+      const target = nextSeat(actorSeat, 1);
+      hands[target].push(drawOne(), drawOne());
+      step = 2;
+    } else if (cardVal === "+4") {
+      const target = nextSeat(actorSeat, 1);
+      hands[target].push(drawOne(), drawOne(), drawOne(), drawOne());
+      step = 2;
     }
 
-    function leaveGame() {
-      gameActive = false;
+    const upcomingTurn = nextSeat(actorSeat, step);
+
+    if (window.mpState.isMultiplayer) {
+      await window.pushMultiplayerMove({
+        deck,
+        hands: { 0: hands[0], 1: hands[1], 2: hands[2], 3: hands[3] },
+        discardTop,
+        activeColor,
+        turn: upcomingTurn,
+        direction
+      });
+    } else {
+      turn = upcomingTurn;
+      renderStudioArena(0);
+      if (gameActive && turn !== 0) {
+        setTimeout(() => runBotTurn(turn), 850);
+      }
+    }
+  }
+
+  function runBotTurn(botSeat) {
+    if (!gameActive || turn !== botSeat) return;
+    const hand = hands[botSeat];
+    const idx = hand.findIndex(c => canPlayCard(c));
+    if (idx !== -1) {
+      const card = hand.splice(idx, 1)[0];
+      discardTop = card;
+      window.playSfx("card");
+      if (hand.length === 0) {
+        concludeTurnState(botSeat, card.value, botSeat);
+        return;
+      }
+      activeColor = card.color === "wild"
+        ? COLORS[Math.floor(Math.random() * COLORS.length)]
+        : card.color;
+      concludeTurnState(botSeat, card.value, -1);
+    } else {
+      hand.push(drawOne());
+      concludeTurnState(botSeat, "DRAW", -1);
+    }
+  }
+
+  function finishGameModal(didWin, winnerName) {
+    const prize = currentBet * 4;
+    if (didWin) {
+      window.coins += prize;
+      updateCoinUI();
+      window.playSfx("win");
+      document.getElementById("resTitle").textContent = "🏆 CHAMPION!";
+      document.getElementById("resDesc").textContent = `You won +${prize.toLocaleString()} Coins!`;
+    } else {
+      document.getElementById("resTitle").textContent = "MATCH OVER";
+      document.getElementById("resDesc").textContent = `${winnerName} cleared all cards first!`;
+    }
+    openModal("resultModal");
+  }
+
+  function closeResultModal() {
+    closeModal("resultModal");
+    if (window.mpState.isMultiplayer) {
+      window.leaveMultiplayerRoom();
+    } else {
       showScreen("lobbyScreen");
     }
-  </script>
+  }
+
+  function exitArena() {
+    gameActive = false;
+    if (window.mpState.isMultiplayer) {
+      window.leaveMultiplayerRoom();
+    } else {
+      showScreen("lobbyScreen");
+    }
+  }
+</script>
 </body>
 </html>
