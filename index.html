@@ -2,23 +2,25 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>BONO Royal Arena - Multiplayer Card Game</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>BONO Studio - Royal Multiplayer Card Arena</title>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Poppins:wght@500;600;700;800;900&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-deep: #04110c;
-      --felt-center: #11573b;
-      --felt-edge: #062418;
+      --bg-void: #030914;
+      --arena-rim: #1e293b;
+      --felt-core: #14532d;
+      --felt-mid: #0a2e1f;
+      --felt-outer: #04130d;
       --gold: #fbbf24;
-      --gold-light: #fef08a;
-      --gold-dark: #b45309;
-      --card-red: #ef4444;
-      --card-blue: #2563eb;
-      --card-green: #16a34a;
-      --card-yellow: #eab308;
-      --glass: rgba(8, 28, 20, 0.78);
-      --glass-border: rgba(251, 191, 36, 0.35);
+      --gold-hi: #fef08a;
+      --gold-lo: #b45309;
+      --c-red: #ef4444;
+      --c-blue: #2563eb;
+      --c-green: #16a34a;
+      --c-yellow: #eab308;
+      --glass: rgba(10, 22, 34, 0.82);
+      --glass-border: rgba(251, 191, 36, 0.38);
     }
 
     * {
@@ -26,27 +28,37 @@
       margin: 0;
       padding: 0;
       user-select: none;
+      -webkit-user-select: none;
       -webkit-tap-highlight-color: transparent;
     }
 
+    /* PREVENT PULL-TO-REFRESH / SLIDE RELOAD IN CHROME & APK WEBVIEW */
     html, body {
       width: 100%;
       height: 100%;
       overflow: hidden;
+      overscroll-behavior: none;
+      overscroll-behavior-y: none;
+      touch-action: none;
+      position: fixed;
+      inset: 0;
       font-family: 'Poppins', sans-serif;
-      background: var(--bg-deep);
+      background: var(--bg-void);
       color: #fff;
     }
 
-    /* LANDSCAPE STAGE WRAPPER (Auto-rotates if phone is held vertically) */
     #appStage {
       position: fixed;
       top: 0;
       left: 0;
       width: 100vw;
       height: 100vh;
-      background: radial-gradient(ellipse at center, var(--felt-center) 0%, var(--felt-edge) 68%, #020a07 100%);
+      background:
+        radial-gradient(circle at 50% 45%, rgba(251, 191, 36, 0.14) 0%, transparent 52%),
+        radial-gradient(ellipse at center, #134e3a 0%, #072219 62%, #02080d 100%);
       overflow: hidden;
+      overscroll-behavior: none;
+      touch-action: none;
       display: flex;
       flex-direction: column;
     }
@@ -62,13 +74,14 @@
       }
     }
 
-    /* Subtle casino felt pattern & gold rim */
+    /* Studio Arena Outer Gold Bezel */
     #appStage::before {
       content: "";
       position: absolute;
-      inset: 8px;
-      border: 2px solid rgba(251, 191, 36, 0.22);
-      border-radius: 22px;
+      inset: 7px;
+      border: 2px solid rgba(251, 191, 36, 0.28);
+      border-radius: 24px;
+      box-shadow: inset 0 0 35px rgba(0,0,0,0.65);
       pointer-events: none;
       z-index: 1;
     }
@@ -82,13 +95,16 @@
     }
     .screen.active { display: flex; }
 
-    /* ================= SCREEN 1: LANDSCAPE LOGIN ================= */
+    /* ================= 1. STUDIO SPLASH / LOGIN ================= */
     #loginScreen {
       flex-direction: row;
       align-items: center;
       justify-content: space-evenly;
       padding: 20px 36px;
-      background: radial-gradient(circle at 30% 50%, #156343 0%, #051c13 70%, #020b08 100%);
+      background:
+        radial-gradient(circle at 28% 50%, rgba(239, 68, 68, 0.24) 0%, transparent 45%),
+        radial-gradient(circle at 72% 50%, rgba(37, 99, 235, 0.22) 0%, transparent 45%),
+        radial-gradient(ellipse at center, #0f2942 0%, #040b14 100%);
     }
 
     .brand-hero {
@@ -103,61 +119,62 @@
       margin-bottom: -14px;
     }
     .deco-c {
-      width: 46px;
-      height: 68px;
-      border-radius: 10px;
-      border: 2.5px solid #fff;
+      width: 48px;
+      height: 72px;
+      border-radius: 11px;
+      border: 3px solid #fff;
       font-family: 'Fredoka One', cursive;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.2rem;
-      box-shadow: 0 8px 16px rgba(0,0,0,0.5);
+      font-size: 1.25rem;
+      box-shadow: 0 10px 20px rgba(0,0,0,0.65);
     }
-    .deco-c:nth-child(1) { background: #ef4444; transform: rotate(-18deg) translateY(6px); }
-    .deco-c:nth-child(2) { background: #2563eb; transform: rotate(-6deg); margin-left: -12px; }
-    .deco-c:nth-child(3) { background: #eab308; color: #1a1200; transform: rotate(6deg); margin-left: -12px; }
-    .deco-c:nth-child(4) { background: #16a34a; transform: rotate(18deg) translateY(6px); margin-left: -12px; }
+    .deco-c:nth-child(1) { background: linear-gradient(145deg, #f87171, #b91c1c); transform: rotate(-20deg) translateY(8px); }
+    .deco-c:nth-child(2) { background: linear-gradient(145deg, #60a5fa, #1d4ed8); transform: rotate(-7deg); margin-left: -12px; }
+    .deco-c:nth-child(3) { background: linear-gradient(145deg, #fde047, #ca8a04); color: #1a1200; transform: rotate(7deg); margin-left: -12px; }
+    .deco-c:nth-child(4) { background: linear-gradient(145deg, #4ade80, #15803d); transform: rotate(20deg) translateY(8px); margin-left: -12px; }
 
     .logo-3d {
       font-family: 'Fredoka One', cursive;
-      font-size: 4.2rem;
+      font-size: 4.5rem;
       letter-spacing: 5px;
-      background: linear-gradient(180deg, #fff3b0 0%, #fbbf24 50%, #d97706 100%);
+      background: linear-gradient(180deg, #ffffff 0%, #fde047 45%, #f59e0b 85%, #b45309 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      filter: drop-shadow(0 6px 0 #78350f) drop-shadow(0 12px 24px rgba(0,0,0,0.7));
+      filter: drop-shadow(0 6px 0 #78350f) drop-shadow(0 14px 26px rgba(0,0,0,0.85));
       line-height: 1.05;
     }
 
     .logo-sub {
-      background: rgba(0,0,0,0.45);
-      border: 1px solid var(--gold);
-      color: var(--gold-light);
-      padding: 4px 16px;
+      background: linear-gradient(90deg, rgba(239,68,68,0.85), rgba(37,99,235,0.85));
+      border: 1.5px solid #fff;
+      color: #fff;
+      padding: 4px 18px;
       border-radius: 999px;
-      font-size: 0.75rem;
-      font-weight: 700;
+      font-size: 0.74rem;
+      font-weight: 800;
       letter-spacing: 2px;
       margin-top: 6px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.5);
     }
 
     .login-panel {
       background: var(--glass);
-      backdrop-filter: blur(12px);
-      border: 1.5px solid var(--glass-border);
-      border-radius: 22px;
+      backdrop-filter: blur(14px);
+      border: 2px solid var(--glass-border);
+      border-radius: 24px;
       padding: 24px 26px;
-      width: 340px;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+      width: 345px;
+      box-shadow: 0 24px 55px rgba(0,0,0,0.75);
       text-align: center;
     }
 
     .btn-3d {
       width: 100%;
       padding: 13px 16px;
-      border-radius: 14px;
-      border: none;
+      border-radius: 15px;
+      border: 1.5px solid rgba(255,255,255,0.35);
       font-family: 'Poppins', sans-serif;
       font-weight: 800;
       font-size: 0.95rem;
@@ -173,19 +190,19 @@
     .btn-3d:disabled { opacity: 0.6; }
 
     .btn-fb {
-      background: linear-gradient(180deg, #2589ff 0%, #1877f2 60%, #0e56b5 100%);
+      background: linear-gradient(180deg, #3b9eff 0%, #1877f2 55%, #0c4da2 100%);
       color: #fff;
-      box-shadow: 0 5px 0 #093b80, 0 10px 20px rgba(24,119,242,0.4);
+      box-shadow: 0 5px 0 #08336e, 0 10px 22px rgba(24,119,242,0.45);
     }
 
     .btn-gold {
-      background: linear-gradient(180deg, #fde047 0%, #f59e0b 65%, #b45309 100%);
+      background: linear-gradient(180deg, #fef08a 0%, #f59e0b 60%, #b45309 100%);
       color: #1f1400;
-      box-shadow: 0 5px 0 #78350f, 0 10px 20px rgba(245,158,11,0.35);
+      box-shadow: 0 5px 0 #78350f, 0 10px 22px rgba(245,158,11,0.4);
     }
 
     .btn-emerald {
-      background: linear-gradient(180deg, #4ade80 0%, #16a34a 65%, #14532d 100%);
+      background: linear-gradient(180deg, #4ade80 0%, #16a34a 60%, #14532d 100%);
       color: #fff;
       box-shadow: 0 5px 0 #052e16;
     }
@@ -196,11 +213,14 @@
       min-height: 18px;
     }
 
-    /* ================= SCREEN 2: STUDIO LOBBY ================= */
+    /* ================= 2. STUDIO LOBBY ================= */
     #lobbyScreen {
       flex-direction: column;
       justify-content: space-between;
       padding: 14px 24px 16px;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.18) 0%, transparent 50%),
+        radial-gradient(ellipse at center, #0e2a38 0%, #040c14 100%);
     }
 
     .hud-top {
@@ -214,10 +234,11 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      background: rgba(0,0,0,0.5);
+      background: rgba(0,0,0,0.6);
       border: 1.5px solid var(--glass-border);
       padding: 5px 14px 5px 6px;
       border-radius: 999px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.4);
     }
 
     .avatar-ring {
@@ -225,7 +246,7 @@
       height: 40px;
       border-radius: 50%;
       border: 2px solid var(--gold);
-      background: #14532d;
+      background: linear-gradient(135deg, #1e293b, #0f172a);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -239,30 +260,30 @@
     .hud-actions {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
     }
 
     .coin-box {
-      background: linear-gradient(180deg, #3b2800, #1f1400);
+      background: linear-gradient(180deg, #422d00, #1f1400);
       border: 2px solid var(--gold);
       border-radius: 999px;
-      padding: 6px 16px;
+      padding: 6px 14px;
       font-weight: 800;
-      color: var(--gold-light);
-      font-size: 0.95rem;
+      color: var(--gold-hi);
+      font-size: 0.9rem;
       display: flex;
       align-items: center;
       gap: 6px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+      box-shadow: 0 4px 14px rgba(0,0,0,0.45);
     }
 
     .icon-pill {
-      background: rgba(255,255,255,0.12);
-      border: 1px solid rgba(255,255,255,0.25);
+      background: linear-gradient(180deg, rgba(255,255,255,0.18), rgba(255,255,255,0.06));
+      border: 1px solid rgba(255,255,255,0.28);
       color: #fff;
-      padding: 7px 13px;
+      padding: 7px 12px;
       border-radius: 999px;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 700;
       cursor: pointer;
     }
@@ -279,18 +300,19 @@
     .arenas-panel, .rooms-panel {
       background: var(--glass);
       border: 1.5px solid var(--glass-border);
-      border-radius: 20px;
+      border-radius: 22px;
       padding: 14px 16px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.5);
     }
 
     .panel-hdr {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 800;
       color: var(--gold);
       margin-bottom: 8px;
@@ -312,30 +334,28 @@
       align-items: center;
       text-align: center;
       cursor: pointer;
-      border: 2px solid rgba(255,255,255,0.25);
+      border: 2px solid rgba(255,255,255,0.35);
+      box-shadow: 0 6px 14px rgba(0,0,0,0.45);
       transition: transform 0.12s ease;
-      position: relative;
-      overflow: hidden;
     }
     .arena-item:active { transform: scale(0.95); }
-    .a-bronze { background: linear-gradient(160deg, #92400e, #451a03); border-color: #f59e0b; }
-    .a-silver { background: linear-gradient(160deg, #475569, #1e293b); border-color: #cbd5e1; }
-    .a-gold   { background: linear-gradient(160deg, #b45309, #78350f); border-color: #fde047; }
-    .a-vip    { background: linear-gradient(160deg, #6d28d9, #2e1065); border-color: #c084fc; }
+    .a-bronze { background: linear-gradient(160deg, #b45309, #451a03); border-color: #fbbf24; }
+    .a-silver { background: linear-gradient(160deg, #64748b, #1e293b); border-color: #e2e8f0; }
+    .a-gold   { background: linear-gradient(160deg, #d97706, #78350f); border-color: #fef08a; }
+    .a-vip    { background: linear-gradient(160deg, #7c3aed, #2e1065); border-color: #d8b4fe; }
 
-    .a-title { font-family: 'Fredoka One', cursive; font-size: 0.95rem; letter-spacing: 0.5px; }
+    .a-title { font-family: 'Fredoka One', cursive; font-size: 0.92rem; letter-spacing: 0.5px; }
     .a-pot {
-      background: rgba(0,0,0,0.45);
+      background: rgba(0,0,0,0.55);
       padding: 4px 8px;
       border-radius: 8px;
       font-size: 0.78rem;
       font-weight: 800;
-      color: var(--gold-light);
+      color: var(--gold-hi);
       width: 100%;
     }
-    .a-fee { font-size: 0.72rem; font-weight: 700; color: #e2e8f0; }
+    .a-fee { font-size: 0.72rem; font-weight: 700; color: #f1f5f9; }
 
-    /* MULTIPLAYER ROOMS BOX */
     .room-controls {
       display: flex;
       flex-direction: column;
@@ -351,7 +371,7 @@
 
     .room-input {
       flex: 1;
-      background: rgba(0,0,0,0.5);
+      background: rgba(0,0,0,0.55);
       border: 1.5px solid var(--gold);
       border-radius: 12px;
       padding: 10px 12px;
@@ -373,28 +393,79 @@
       cursor: pointer;
     }
 
-    /* ================= SCREEN 3: ROOM WAITING LOBBY ================= */
+    /* ================= VOICE MIC CONTROLS ================= */
+    .voice-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mic-btn {
+      background: rgba(239, 68, 68, 0.25);
+      border: 1.5px solid #f87171;
+      color: #fecaca;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.2s ease;
+    }
+
+    .mic-btn.mic-on {
+      background: linear-gradient(180deg, #22c55e, #15803d);
+      border-color: #bbf7d0;
+      color: #fff;
+      box-shadow: 0 0 14px rgba(34, 197, 94, 0.75);
+      animation: pulseMic 1.4s infinite;
+    }
+
+    .spk-btn {
+      background: rgba(56, 189, 248, 0.22);
+      border: 1.5px solid #38bdf8;
+      color: #e0f2fe;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .spk-btn.spk-muted {
+      opacity: 0.5;
+      border-color: #94a3b8;
+    }
+
+    @keyframes pulseMic {
+      0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7); }
+      70% { box-shadow: 0 0 0 8px rgba(34, 197, 94, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+    }
+
+    /* ================= 3. ROOM WAITING LOBBY ================= */
     #roomWaitScreen {
       flex-direction: column;
       align-items: center;
       justify-content: space-between;
-      padding: 18px 28px;
+      padding: 16px 24px;
     }
 
     .room-code-banner {
-      background: rgba(0,0,0,0.6);
+      background: rgba(0,0,0,0.65);
       border: 2px solid var(--gold);
       border-radius: 18px;
-      padding: 10px 26px;
+      padding: 8px 24px;
       text-align: center;
       box-shadow: 0 10px 30px rgba(0,0,0,0.5);
     }
 
     .code-digits {
       font-family: 'Fredoka One', cursive;
-      font-size: 2.1rem;
+      font-size: 2rem;
       letter-spacing: 6px;
-      color: var(--gold-light);
+      color: var(--gold-hi);
     }
 
     .seats-grid {
@@ -409,24 +480,48 @@
       background: var(--glass);
       border: 1.5px solid rgba(255,255,255,0.2);
       border-radius: 18px;
-      padding: 14px 10px;
+      padding: 12px 10px;
       text-align: center;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
     }
     .seat-card.occupied { border-color: var(--gold); }
 
-    /* ================= SCREEN 4: MATTEL-STYLE LANDSCAPE ARENA ================= */
+    /* ================= 4. MATTEL UNO STUDIO ARENA ================= */
     #gameScreen {
       flex-direction: column;
       justify-content: space-between;
-      padding: 10px 20px 10px;
+      padding: 10px 18px 8px;
       position: relative;
+      background:
+        radial-gradient(ellipse 68% 58% at 50% 47%, #155e43 0%, #093022 55%, #03110c 100%);
     }
 
-    /* Top Opponent */
+    /* Stadium Table Felt Oval */
+    #gameScreen::after {
+      content: "";
+      position: absolute;
+      width: 66%;
+      height: 58%;
+      top: 47%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      border-radius: 999px;
+      border: 3px solid rgba(251, 191, 36, 0.25);
+      box-shadow:
+        0 0 0 10px rgba(0, 0, 0, 0.28),
+        inset 0 0 50px rgba(0, 0, 0, 0.55);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .seat-top, .arena-middle, .bottom-dock {
+      position: relative;
+      z-index: 3;
+    }
+
     .seat-top {
       display: flex;
       justify-content: space-between;
@@ -438,25 +533,30 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      background: rgba(0,0,0,0.55);
-      border: 2px solid rgba(255,255,255,0.18);
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.9), rgba(2, 6, 23, 0.92));
+      border: 2px solid rgba(255,255,255,0.22);
       border-radius: 999px;
-      padding: 5px 14px 5px 6px;
+      padding: 4px 13px 4px 5px;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.55);
       transition: all 0.25s ease;
     }
     .opp-pod.turn-glow {
       border-color: var(--gold);
-      box-shadow: 0 0 20px rgba(251, 191, 36, 0.75);
-      transform: scale(1.05);
-      background: rgba(180, 83, 9, 0.45);
+      box-shadow: 0 0 22px rgba(251, 191, 36, 0.85), inset 0 0 12px rgba(251,191,36,0.3);
+      transform: scale(1.06);
+      background: linear-gradient(180deg, #78350f, #451a03);
+    }
+    .opp-pod.speaking-glow {
+      border-color: #4ade80 !important;
+      box-shadow: 0 0 18px rgba(74, 222, 128, 0.95) !important;
     }
 
     .opp-av {
-      width: 34px;
-      height: 34px;
+      width: 36px;
+      height: 36px;
       border-radius: 50%;
-      background: #1e293b;
-      border: 1.5px solid var(--gold);
+      background: linear-gradient(135deg, #334155, #0f172a);
+      border: 2px solid var(--gold);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -467,16 +567,16 @@
     .opp-av img { width: 100%; height: 100%; object-fit: cover; }
 
     .card-count-badge {
-      background: #ef4444;
+      background: linear-gradient(180deg, #f87171, #b91c1c);
       color: #fff;
       font-weight: 900;
       font-size: 0.78rem;
       padding: 2px 8px;
       border-radius: 999px;
       border: 1.5px solid #fff;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.5);
     }
 
-    /* Middle Row: Left Opp + Center Table + Right Opp */
     .arena-middle {
       display: flex;
       justify-content: space-between;
@@ -485,163 +585,241 @@
       flex: 1;
     }
 
+    /* Glowing Mattel-Style Center Ring */
     .center-ring {
       position: relative;
-      width: 290px;
-      height: 155px;
+      width: 300px;
+      height: 158px;
       border-radius: 999px;
-      border: 4px solid rgba(251, 191, 36, 0.45);
-      background: radial-gradient(circle, rgba(255,255,255,0.08) 0%, rgba(0,0,0,0.28) 100%);
+      border: 5px solid rgba(251, 191, 36, 0.5);
+      background: radial-gradient(circle, rgba(255,255,255,0.12) 0%, rgba(0,0,0,0.42) 100%);
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 26px;
-      box-shadow: inset 0 0 25px rgba(0,0,0,0.5), 0 0 30px rgba(0,0,0,0.4);
+      gap: 28px;
+      box-shadow: inset 0 0 28px rgba(0,0,0,0.65), 0 0 32px rgba(0,0,0,0.5);
       transition: border-color 0.3s ease, box-shadow 0.3s ease;
     }
 
-    .ring-red { border-color: #ef4444; box-shadow: 0 0 28px rgba(239,68,68,0.55); }
-    .ring-blue { border-color: #3b82f6; box-shadow: 0 0 28px rgba(59,130,246,0.55); }
-    .ring-green { border-color: #22c55e; box-shadow: 0 0 28px rgba(34,197,94,0.55); }
-    .ring-yellow { border-color: #eab308; box-shadow: 0 0 28px rgba(234,179,8,0.55); }
+    .ring-red { border-color: #ef4444; box-shadow: 0 0 32px rgba(239,68,68,0.7), inset 0 0 20px rgba(239,68,68,0.3); }
+    .ring-blue { border-color: #3b82f6; box-shadow: 0 0 32px rgba(59,130,246,0.7), inset 0 0 20px rgba(59,130,246,0.3); }
+    .ring-green { border-color: #22c55e; box-shadow: 0 0 32px rgba(34,197,94,0.7), inset 0 0 20px rgba(34,197,94,0.3); }
+    .ring-yellow { border-color: #eab308; box-shadow: 0 0 32px rgba(234,179,8,0.7), inset 0 0 20px rgba(234,179,8,0.3); }
 
     .dir-indicator {
       position: absolute;
-      top: -13px;
-      background: #091e16;
-      border: 1.5px solid var(--gold);
-      color: var(--gold-light);
+      top: -14px;
+      background: #091522;
+      border: 2px solid var(--gold);
+      color: var(--gold-hi);
       font-size: 0.7rem;
       font-weight: 800;
-      padding: 2px 12px;
+      padding: 2px 14px;
       border-radius: 999px;
+      letter-spacing: 0.5px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.6);
     }
 
-    /* Realistic Studio Cards */
+    /* ================= AUTHENTIC MATTEL UNO STUDIO CARDS ================= */
     .studio-card {
-      width: 68px;
-      height: 102px;
+      width: 70px;
+      height: 106px;
       border-radius: 13px;
-      border: 3.5px solid #fff;
+      border: 3.5px solid #ffffff;
       display: flex;
       align-items: center;
       justify-content: center;
       position: relative;
       font-family: 'Fredoka One', cursive;
-      box-shadow: 0 8px 18px rgba(0,0,0,0.55);
+      box-shadow:
+        0 8px 18px rgba(0,0,0,0.65),
+        inset 0 2px 3px rgba(255,255,255,0.55);
       cursor: pointer;
-      transition: transform 0.16s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.16s ease;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, filter 0.2s ease;
       flex-shrink: 0;
+      overflow: hidden;
     }
 
+    /* Glossy top-left sheen */
+    .studio-card::before {
+      content: "";
+      position: absolute;
+      top: -30%;
+      left: -30%;
+      width: 120%;
+      height: 65%;
+      background: linear-gradient(180deg, rgba(255,255,255,0.35), transparent);
+      transform: rotate(-20deg);
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    /* Classic tilted white inner oval */
     .studio-card::after {
       content: "";
       position: absolute;
-      width: 54px;
-      height: 76px;
+      width: 56px;
+      height: 82px;
       border-radius: 50%;
-      background: rgba(255,255,255,0.92);
-      transform: rotate(-22deg);
+      background: radial-gradient(circle at 35% 30%, #ffffff 0%, #f1f5f9 100%);
+      transform: rotate(-24deg);
+      box-shadow: inset 0 2px 5px rgba(0,0,0,0.22);
       z-index: 1;
     }
 
     .studio-card .val-center {
       position: relative;
       z-index: 2;
-      font-size: 1.65rem;
-      text-shadow: 1px 2px 0 rgba(0,0,0,0.25);
+      font-size: 1.85rem;
+      font-weight: 900;
+      filter: drop-shadow(1.5px 2.5px 0 rgba(0,0,0,0.32));
     }
 
     .studio-card .val-tl {
       position: absolute;
       top: 4px;
       left: 6px;
-      font-size: 0.75rem;
+      font-size: 0.78rem;
       color: #fff;
-      z-index: 2;
-      text-shadow: 0 1px 2px #000;
+      z-index: 4;
+      text-shadow: 0 1.5px 2px rgba(0,0,0,0.85);
     }
 
-    .c-red { background: linear-gradient(145deg, #f87171, #dc2626); }
+    .studio-card .val-br {
+      position: absolute;
+      bottom: 4px;
+      right: 6px;
+      font-size: 0.78rem;
+      color: #fff;
+      transform: rotate(180deg);
+      z-index: 4;
+      text-shadow: 0 1.5px 2px rgba(0,0,0,0.85);
+    }
+
+    .c-red { background: linear-gradient(150deg, #ff5b5b 0%, #dc2626 65%, #991b1b 100%); }
     .c-red .val-center { color: #dc2626; }
 
-    .c-blue { background: linear-gradient(145deg, #60a5fa, #1d4ed8); }
+    .c-blue { background: linear-gradient(150deg, #60a5fa 0%, #2563eb 65%, #1e3a8a 100%); }
     .c-blue .val-center { color: #1d4ed8; }
 
-    .c-green { background: linear-gradient(145deg, #4ade80, #15803d); }
+    .c-green { background: linear-gradient(150deg, #4ade80 0%, #16a34a 65%, #14532d 100%); }
     .c-green .val-center { color: #15803d; }
 
-    .c-yellow { background: linear-gradient(145deg, #fde047, #ca8a04); }
+    .c-yellow { background: linear-gradient(150deg, #fef08a 0%, #eab308 65%, #a16207 100%); }
     .c-yellow .val-center { color: #b45309; }
 
     .c-wild {
-      background: conic-gradient(from 45deg, #ef4444, #2563eb, #16a34a, #eab308, #ef4444);
+      background: conic-gradient(from 35deg, #ef4444 0deg 90deg, #2563eb 90deg 180deg, #eab308 180deg 270deg, #16a34a 270deg 360deg);
     }
     .c-wild .val-center {
-      background: linear-gradient(90deg, #dc2626, #1d4ed8, #15803d);
+      background: conic-gradient(from 35deg, #ef4444, #2563eb, #eab308, #16a34a);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      font-size: 1.3rem;
+      font-size: 1.45rem;
     }
 
     .c-deck {
-      background: radial-gradient(circle, #1e293b 0%, #090d16 100%);
+      background: radial-gradient(circle at 30% 30%, #1e293b 0%, #060913 100%);
       border-color: var(--gold);
     }
     .c-deck::after {
-      background: linear-gradient(135deg, #ef4444, #b91c1c);
-      border: 2px solid var(--gold);
+      background: linear-gradient(145deg, #ef4444, #991b1b);
+      border: 2.5px solid var(--gold);
     }
     .c-deck .val-center {
-      color: var(--gold-light);
-      font-size: 0.95rem;
-      transform: rotate(-18deg);
+      color: var(--gold-hi);
+      font-size: 0.98rem;
+      transform: rotate(-20deg);
+      text-shadow: 0 2px 4px #000;
     }
 
-    /* Bottom Player Dock */
+    @keyframes tossPop {
+      0% { transform: scale(1.38) rotate(-14deg); }
+      70% { transform: scale(0.95) rotate(4deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+    .toss-anim {
+      animation: tossPop 0.28s ease-out;
+    }
+
+    /* ================= BOTTOM HAND FAN & SUGGESTED CARDS ================= */
     .bottom-dock {
       display: flex;
       align-items: flex-end;
       justify-content: space-between;
       width: 100%;
-      gap: 12px;
+      gap: 10px;
     }
 
     .my-hand-fan {
       display: flex;
-      align-items: center;
+      align-items: flex-end;
       justify-content: center;
       flex: 1;
-      height: 112px;
+      height: 126px;
       overflow-x: auto;
-      padding: 8px 16px 2px;
+      overflow-y: visible;
+      overscroll-behavior-x: contain;
+      touch-action: pan-x;
+      padding: 18px 18px 4px;
     }
 
     .my-hand-fan .studio-card {
-      margin-left: -16px;
+      margin-left: -14px;
     }
     .my-hand-fan .studio-card:first-child { margin-left: 0; }
-    .my-hand-fan .studio-card.playable {
-      transform: translateY(-10px);
-      box-shadow: 0 12px 24px rgba(251, 191, 36, 0.55);
-      border-color: var(--gold-light);
+
+    /* SUGGESTED / PLAYABLE CARDS AUTO-LIFTED & GLOWING */
+    .my-hand-fan .studio-card.suggested-up {
+      transform: translateY(-18px) scale(1.04);
+      border-color: var(--gold-hi);
+      box-shadow:
+        0 0 18px rgba(251, 191, 36, 0.95),
+        0 14px 24px rgba(0, 0, 0, 0.75);
+      z-index: 10;
     }
-    .my-hand-fan .studio-card:active {
-      transform: translateY(-18px) scale(1.06);
-      z-index: 20;
+
+    .my-hand-fan .studio-card.suggested-up::marker { content: ""; }
+
+    .suggest-tag {
+      position: absolute;
+      bottom: 3px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #16a34a;
+      color: #fff;
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.52rem;
+      font-weight: 900;
+      padding: 1px 6px;
+      border-radius: 999px;
+      border: 1px solid #fff;
+      z-index: 5;
+      letter-spacing: 0.5px;
+    }
+
+    /* Non-matching cards slightly dimmed when it's your turn */
+    .my-hand-fan .studio-card.dimmed-card {
+      filter: brightness(0.68);
+      transform: translateY(2px);
+    }
+
+    .my-hand-fan .studio-card.suggested-up:active {
+      transform: translateY(-26px) scale(1.08);
+      z-index: 25;
     }
 
     .bono-btn-round {
-      width: 72px;
-      height: 72px;
+      width: 74px;
+      height: 74px;
       border-radius: 50%;
-      background: radial-gradient(circle at 30% 30%, #ff5f5f, #b91c1c);
-      border: 3.5px solid var(--gold-light);
+      background: radial-gradient(circle at 30% 30%, #ff6b6b, #b91c1c);
+      border: 3.5px solid var(--gold-hi);
       color: #fff;
       font-family: 'Fredoka One', cursive;
-      font-size: 1.05rem;
+      font-size: 1.08rem;
       letter-spacing: 1px;
-      box-shadow: 0 6px 0 #7f1d1d, 0 10px 25px rgba(239,68,68,0.6);
+      box-shadow: 0 6px 0 #7f1d1d, 0 12px 26px rgba(239,68,68,0.65);
       cursor: pointer;
       flex-shrink: 0;
     }
@@ -651,7 +829,7 @@
     .modal-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(0,0,0,0.78);
+      background: rgba(0,0,0,0.8);
       display: none;
       align-items: center;
       justify-content: center;
@@ -661,14 +839,14 @@
     .modal-overlay.open { display: flex; }
 
     .modal-card {
-      background: #0a291d;
+      background: #0b1e2d;
       border: 2px solid var(--gold);
       border-radius: 22px;
       padding: 20px 24px;
       width: 100%;
       max-width: 360px;
       text-align: center;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.8);
+      box-shadow: 0 20px 50px rgba(0,0,0,0.85);
     }
 
     .color-wheel {
@@ -713,7 +891,7 @@
         <div class="deco-c">+2</div>
       </div>
       <div class="logo-3d">BONO</div>
-      <div class="logo-sub">MULTIPLAYER CARD ARENA</div>
+      <div class="logo-sub">STUDIO MULTIPLAYER ARENA</div>
     </div>
 
     <div class="login-panel">
@@ -753,7 +931,7 @@
       <!-- Left: 4 Betting Arenas -->
       <div class="arenas-panel">
         <div class="panel-hdr">
-          <span>⚡ QUICK PLAY TABLES (4 PLAYERS)</span>
+          <span>⚡ STUDIO TABLES (4 PLAYERS)</span>
           <span style="font-size:0.72rem;color:#a7f3d0;">Winner Takes 4x Pot</span>
         </div>
         <div class="arena-cards">
@@ -780,22 +958,22 @@
         </div>
       </div>
 
-      <!-- Right: Real-Time Friends & Online Rooms -->
+      <!-- Right: Real-Time Friends & Voice Rooms -->
       <div class="rooms-panel">
         <div class="panel-hdr">
-          <span>🌐 PLAY WITH FRIENDS (ROOMS)</span>
-          <span style="font-size:0.7rem;color:#4ade80;">● LIVE</span>
+          <span>🌐 FRIENDS VOICE ROOMS</span>
+          <span style="font-size:0.7rem;color:#4ade80;">🎙️ LIVE MIC</span>
         </div>
         <div class="room-controls">
           <button class="btn-3d btn-emerald" style="margin-bottom:4px;" onclick="createMultiplayerRoom()">
-            ➕ Create Private Room (1,000 Coins)
+            ➕ Create Voice Room (1,000 Coins)
           </button>
           <div class="join-row">
             <input id="joinCodeInput" class="room-input" maxlength="6" placeholder="ROOM CODE" />
             <button class="join-btn" onclick="joinMultiplayerRoom()">JOIN</button>
           </div>
           <div id="roomLobbyMsg" style="font-size:0.72rem;color:#fde68a;text-align:center;">
-            Share Room Code with friends to play live together!
+            Create or Join a room to talk live on Mic while playing!
           </div>
         </div>
       </div>
@@ -806,7 +984,12 @@
   <div id="roomWaitScreen" class="screen">
     <div class="hud-top" style="width:100%;">
       <button class="icon-pill" onclick="leaveMultiplayerRoom()">← Leave Room</button>
-      <div style="font-weight:800;color:var(--gold);">PRIVATE MULTIPLAYER TABLE</div>
+
+      <div class="voice-bar">
+        <button id="waitMicBtn" class="mic-btn" onclick="toggleVoiceMic()">🎙️ Mic OFF</button>
+        <button id="waitSpkBtn" class="spk-btn" onclick="toggleSpeaker()">🔊 Audio ON</button>
+      </div>
+
       <div class="coin-box">🏆 Pot: <span id="roomPotText">4,000</span></div>
     </div>
 
@@ -819,36 +1002,35 @@
     <div id="seatsContainer" class="seats-grid"></div>
 
     <div style="display:flex;gap:12px;">
-      <button id="startRoomGameBtn" class="btn-3d btn-gold" style="width:260px;margin:0;" onclick="hostStartRoomMatch()">
+      <button id="startRoomGameBtn" class="btn-3d btn-gold" style="width:270px;margin:0;" onclick="hostStartRoomMatch()">
         ▶ Start Match (Fill Empty with Bots)
       </button>
     </div>
   </div>
 
-  <!-- ================= 4. LANDSCAPE GAME ARENA ================= -->
+  <!-- ================= 4. MATTEL-STYLE LANDSCAPE ARENA ================= -->
   <div id="gameScreen" class="screen">
-    <!-- Top Bar & Top Opponent (Seat 2) -->
     <div class="seat-top">
-      <div style="display:flex;align-items:center;gap:8px;">
+      <div style="display:flex;align-items:center;gap:6px;">
         <button class="icon-pill" onclick="exitArena()">← Lobby</button>
-        <span id="arenaLabel" style="font-size:0.8rem;font-weight:800;color:var(--gold);">Bronze Arena</span>
+        <button id="arenaMicBtn" class="mic-btn" onclick="toggleVoiceMic()">🎙️ Mic OFF</button>
+        <button id="arenaSpkBtn" class="spk-btn" onclick="toggleSpeaker()">🔊</button>
       </div>
 
       <div id="podTop" class="opp-pod">
         <div id="avTop" class="opp-av">S</div>
         <div>
           <div id="nameTop" style="font-size:0.75rem;font-weight:700;">Sara_Queen</div>
-          <div style="font-size:0.65rem;color:#a7f3d0;">Opponent</div>
+          <div id="subTop" style="font-size:0.64rem;color:#a7f3d0;">Opponent</div>
         </div>
         <div id="cntTop" class="card-count-badge">7</div>
       </div>
 
-      <div class="coin-box" style="padding:4px 12px;font-size:0.82rem;">
+      <div class="coin-box" style="padding:4px 12px;font-size:0.8rem;">
         🏆 <span id="arenaPot">2,000</span> • 🪙 <span id="gameCoins">5,000</span>
       </div>
     </div>
 
-    <!-- Middle: Left Opp (Seat 1), Center Table Ring, Right Opp (Seat 3) -->
     <div class="arena-middle">
       <div id="podLeft" class="opp-pod">
         <div id="avLeft" class="opp-av">A</div>
@@ -866,6 +1048,7 @@
         <div id="discardCard" class="studio-card c-red">
           <span class="val-tl">7</span>
           <span class="val-center">7</span>
+          <span class="val-br">7</span>
         </div>
       </div>
 
@@ -878,13 +1061,12 @@
       </div>
     </div>
 
-    <!-- Bottom: My Info + Fanned Hand + BONO Button -->
     <div class="bottom-dock">
       <div id="myPod" class="opp-pod" style="margin-bottom:8px;">
         <div id="myArenaAv" class="opp-av">B</div>
         <div>
           <div id="myArenaName" style="font-size:0.76rem;font-weight:800;">You</div>
-          <div id="turnBanner" style="font-size:0.68rem;color:var(--gold-light);font-weight:700;">Your Turn!</div>
+          <div id="turnBanner" style="font-size:0.68rem;color:var(--gold-hi);font-weight:700;">Your Turn!</div>
         </div>
       </div>
 
@@ -929,9 +1111,20 @@
     </div>
   </div>
 
+  <div id="remoteAudioPool" style="display:none;"></div>
+
 </div>
 
-<!-- FIREBASE AUTH + REALTIME MULTIPLAYER ROOMS + SOUND ENGINE -->
+<!-- BLOCK PULL-TO-REFRESH TOUCH GESTURE ON MOBILE / APK -->
+<script>
+  document.addEventListener("touchmove", function (e) {
+    if (!e.target.closest(".my-hand-fan")) {
+      e.preventDefault();
+    }
+  }, { passive: false });
+</script>
+
+<!-- FIREBASE AUTH + REALTIME MULTIPLAYER ROOMS + WEBRTC VOICE CHAT + SOUND ENGINE -->
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
   import {
@@ -946,8 +1139,10 @@
     ref,
     set,
     get,
+    push,
     update,
     onValue,
+    onChildAdded,
     off,
     remove
   } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
@@ -970,7 +1165,6 @@
   const db = getDatabase(app);
   const statusEl = document.getElementById("authStatus");
 
-  // Web Audio Studio Sound Effects (Card flick, win chime, alert)
   const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
   window.playSfx = function (type) {
     try {
@@ -982,8 +1176,8 @@
       const now = audioCtx.currentTime;
       if (type === "card") {
         osc.type = "triangle";
-        osc.frequency.setValueAtTime(520, now);
-        osc.frequency.exponentialRampToValueAtTime(180, now + 0.08);
+        osc.frequency.setValueAtTime(540, now);
+        osc.frequency.exponentialRampToValueAtTime(190, now + 0.08);
         gain.gain.setValueAtTime(0.18, now);
         gain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
         osc.start(now);
@@ -1118,6 +1312,217 @@
     try { await signOut(auth); } catch (e) {}
   };
 
+  /* ================= WEBRTC LIVE VOICE CHAT ENGINE ================= */
+  let localMicStream = null;
+  let micEnabled = false;
+  let speakerMuted = false;
+  const peerConnections = {};
+  let signalRef = null;
+
+  const rtcConfig = {
+    iceServers: [
+      { urls: "stun:stun.l.google.com:19302" },
+      { urls: "stun:stun1.l.google.com:19302" }
+    ]
+  };
+
+  function updateVoiceButtonsUI() {
+    ["waitMicBtn", "arenaMicBtn"].forEach(id => {
+      const btn = document.getElementById(id);
+      if (!btn) return;
+      btn.classList.toggle("mic-on", micEnabled);
+      btn.textContent = micEnabled ? "🎙️ Mic ON" : "🎙️ Mic OFF";
+    });
+    ["waitSpkBtn", "arenaSpkBtn"].forEach(id => {
+      const btn = document.getElementById(id);
+      if (!btn) return;
+      btn.classList.toggle("spk-muted", speakerMuted);
+      if (id === "waitSpkBtn") {
+        btn.textContent = speakerMuted ? "🔇 Muted" : "🔊 Audio ON";
+      } else {
+        btn.textContent = speakerMuted ? "🔇" : "🔊";
+      }
+    });
+    const myPod = document.getElementById("myPod");
+    if (myPod) myPod.classList.toggle("speaking-glow", micEnabled);
+  }
+
+  window.toggleVoiceMic = async function () {
+    if (!window.mpState.isMultiplayer) {
+      if (!micEnabled) {
+        try {
+          localMicStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          micEnabled = true;
+          updateVoiceButtonsUI();
+          alert("🎙️ Mic ON! Join or Create a Voice Room to talk live with friends.");
+        } catch (err) {
+          alert("Mic permission denied! Enable Microphone in phone Settings -> Apps -> Bono.");
+        }
+      } else {
+        micEnabled = false;
+        if (localMicStream) {
+          localMicStream.getTracks().forEach(t => t.stop());
+          localMicStream = null;
+        }
+        updateVoiceButtonsUI();
+      }
+      return;
+    }
+
+    if (!micEnabled) {
+      try {
+        if (!localMicStream) {
+          localMicStream = await navigator.mediaDevices.getUserMedia({
+            audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+          });
+        }
+        localMicStream.getAudioTracks().forEach(track => { track.enabled = true; });
+        micEnabled = true;
+        updateVoiceButtonsUI();
+
+        await update(ref(db, `rooms/${window.mpState.roomCode}/players/${window.mpState.mySeat}`), {
+          micOn: true
+        });
+
+        const players = (window.mpState.roomData && window.mpState.roomData.players) || {};
+        for (const seatKey of Object.keys(players)) {
+          const s = parseInt(seatKey, 10);
+          const p = players[s];
+          if (p && !p.isBot && s !== window.mpState.mySeat) {
+            await connectVoicePeer(s, true);
+          }
+        }
+      } catch (err) {
+        alert("Mic permission required! Allow Microphone access in Settings.");
+      }
+    } else {
+      micEnabled = false;
+      if (localMicStream) {
+        localMicStream.getAudioTracks().forEach(track => { track.enabled = false; });
+      }
+      updateVoiceButtonsUI();
+      if (window.mpState.roomCode) {
+        update(ref(db, `rooms/${window.mpState.roomCode}/players/${window.mpState.mySeat}`), {
+          micOn: false
+        }).catch(() => {});
+      }
+    }
+  };
+
+  window.toggleSpeaker = function () {
+    speakerMuted = !speakerMuted;
+    document.querySelectorAll("#remoteAudioPool audio").forEach(a => {
+      a.muted = speakerMuted;
+    });
+    updateVoiceButtonsUI();
+  };
+
+  async function connectVoicePeer(remoteSeat, createOffer) {
+    const code = window.mpState.roomCode;
+    const mySeat = window.mpState.mySeat;
+    if (!code || remoteSeat === mySeat) return null;
+
+    let pc = peerConnections[remoteSeat];
+    if (!pc) {
+      pc = new RTCPeerConnection(rtcConfig);
+      peerConnections[remoteSeat] = pc;
+
+      pc.onicecandidate = (event) => {
+        if (event.candidate) {
+          push(ref(db, `rooms/${code}/voiceSignals/${remoteSeat}`), {
+            from: mySeat,
+            type: "ice",
+            candidate: event.candidate.toJSON()
+          });
+        }
+      };
+
+      pc.ontrack = (event) => {
+        let audioEl = document.getElementById("remoteAudio_" + remoteSeat);
+        if (!audioEl) {
+          audioEl = document.createElement("audio");
+          audioEl.id = "remoteAudio_" + remoteSeat;
+          audioEl.autoplay = true;
+          audioEl.playsInline = true;
+          document.getElementById("remoteAudioPool").appendChild(audioEl);
+        }
+        audioEl.srcObject = event.streams[0];
+        audioEl.muted = speakerMuted;
+        audioEl.play().catch(() => {});
+      };
+    }
+
+    if (localMicStream) {
+      const senders = pc.getSenders();
+      localMicStream.getAudioTracks().forEach(track => {
+        if (!senders.some(s => s.track === track)) {
+          pc.addTrack(track, localMicStream);
+        }
+      });
+    }
+
+    if (createOffer) {
+      const offer = await pc.createOffer({ offerToReceiveAudio: true });
+      await pc.setLocalDescription(offer);
+      await push(ref(db, `rooms/${code}/voiceSignals/${remoteSeat}`), {
+        from: mySeat,
+        type: "offer",
+        sdp: { type: offer.type, sdp: offer.sdp }
+      });
+    }
+    return pc;
+  }
+
+  function startVoiceSignalingListener(code, mySeat) {
+    stopVoiceSignaling();
+    signalRef = ref(db, `rooms/${code}/voiceSignals/${mySeat}`);
+    onChildAdded(signalRef, async (snap) => {
+      const msg = snap.val();
+      remove(snap.ref).catch(() => {});
+      if (!msg || msg.from === mySeat) return;
+
+      const remoteSeat = msg.from;
+      try {
+        if (msg.type === "offer") {
+          const pc = await connectVoicePeer(remoteSeat, false);
+          await pc.setRemoteDescription(new RTCSessionDescription(msg.sdp));
+          const answer = await pc.createAnswer();
+          await pc.setLocalDescription(answer);
+          await push(ref(db, `rooms/${code}/voiceSignals/${remoteSeat}`), {
+            from: mySeat,
+            type: "answer",
+            sdp: { type: answer.type, sdp: answer.sdp }
+          });
+        } else if (msg.type === "answer") {
+          const pc = peerConnections[remoteSeat];
+          if (pc) await pc.setRemoteDescription(new RTCSessionDescription(msg.sdp));
+        } else if (msg.type === "ice" && msg.candidate) {
+          const pc = peerConnections[remoteSeat];
+          if (pc) await pc.addIceCandidate(new RTCIceCandidate(msg.candidate));
+        }
+      } catch (e) {}
+    });
+  }
+
+  function stopVoiceSignaling() {
+    if (signalRef) {
+      off(signalRef);
+      signalRef = null;
+    }
+    Object.keys(peerConnections).forEach(k => {
+      try { peerConnections[k].close(); } catch (e) {}
+      delete peerConnections[k];
+    });
+    const pool = document.getElementById("remoteAudioPool");
+    if (pool) pool.innerHTML = "";
+    if (localMicStream) {
+      localMicStream.getTracks().forEach(t => t.stop());
+      localMicStream = null;
+    }
+    micEnabled = false;
+    updateVoiceButtonsUI();
+  }
+
   /* ================= REAL-TIME MULTIPLAYER ROOMS ENGINE ================= */
   let activeRoomRef = null;
   window.mpState = {
@@ -1142,7 +1547,7 @@
       return;
     }
     const msgEl = document.getElementById("roomLobbyMsg");
-    msgEl.textContent = "Creating live room...";
+    msgEl.textContent = "Creating live voice room...";
 
     const code = generateRoomCode();
     const roomRef = ref(db, "rooms/" + code);
@@ -1156,7 +1561,8 @@
           uid: window.currentUser.uid,
           name: window.currentUser.name,
           photo: window.currentUser.photo || "",
-          isBot: false
+          isBot: false,
+          micOn: false
         }
       }
     };
@@ -1167,7 +1573,7 @@
       window.updateCoinUI();
       subscribeToRoom(code, 0, true);
     } catch (err) {
-      msgEl.textContent = "Realtime DB error: Enable Realtime Database in Firebase Console.";
+      msgEl.textContent = "Realtime DB error: Check Firebase Database rules.";
     }
   };
 
@@ -1211,7 +1617,8 @@
         uid: window.currentUser.uid,
         name: window.currentUser.name,
         photo: window.currentUser.photo || "",
-        isBot: false
+        isBot: false,
+        micOn: false
       });
 
       subscribeToRoom(code, freeSeat, false);
@@ -1225,11 +1632,14 @@
     window.mpState = { isMultiplayer: true, roomCode: code, mySeat, isHost, roomData: null };
     document.getElementById("displayRoomCode").textContent = code;
     document.getElementById("startRoomGameBtn").style.display = isHost ? "flex" : "none";
+    updateVoiceButtonsUI();
+    startVoiceSignalingListener(code, mySeat);
     window.showScreen("roomWaitScreen");
 
     activeRoomRef = ref(db, "rooms/" + code);
     onValue(activeRoomRef, (snap) => {
       if (!snap.exists()) {
+        stopVoiceSignaling();
         window.mpState.isMultiplayer = false;
         window.showScreen("lobbyScreen");
         return;
@@ -1238,8 +1648,17 @@
       window.mpState.roomData = data;
       document.getElementById("roomPotText").textContent = ((data.bet || 1000) * 4).toLocaleString();
 
+      const players = data.players || {};
+      Object.keys(players).forEach(k => {
+        const s = parseInt(k, 10);
+        const p = players[s];
+        if (p && !p.isBot && s !== mySeat && !peerConnections[s] && mySeat < s) {
+          connectVoicePeer(s, true).catch(() => {});
+        }
+      });
+
       if (data.status === "waiting") {
-        renderWaitingSeats(data.players || {});
+        renderWaitingSeats(players);
       } else if (data.status === "playing" || data.status === "finished") {
         window.syncMultiplayerTable(data);
       }
@@ -1257,7 +1676,9 @@
         div.innerHTML = `
           <div class="avatar-ring">${p.photo ? `<img src="${p.photo}">` : p.name.charAt(0)}</div>
           <div style="font-weight:800;font-size:0.82rem;">${p.name}</div>
-          <div style="font-size:0.68rem;color:#4ade80;">Ready (Seat ${s + 1})</div>
+          <div style="font-size:0.68rem;color:${p.micOn ? "#4ade80" : "#a7f3d0"};">
+            ${p.micOn ? "🎙️ Mic Live" : "Ready (Seat " + (s + 1) + ")"}
+          </div>
         `;
       } else {
         div.innerHTML = `
@@ -1277,7 +1698,7 @@
     const botNames = ["Hamza_VIP", "Ayesha_Pro", "Bilal_King", "Usman_Star"];
     for (let s = 0; s < 4; s++) {
       if (!players[s]) {
-        players[s] = { uid: "bot_" + s, name: botNames[s], photo: "", isBot: true };
+        players[s] = { uid: "bot_" + s, name: botNames[s], photo: "", isBot: true, micOn: false };
       }
     }
 
@@ -1308,6 +1729,7 @@
   };
 
   window.leaveMultiplayerRoom = async function () {
+    stopVoiceSignaling();
     if (activeRoomRef) off(activeRoomRef);
     if (window.mpState.roomCode && window.mpState.isHost) {
       try { await remove(ref(db, "rooms/" + window.mpState.roomCode)); } catch (e) {}
@@ -1317,7 +1739,7 @@
   };
 </script>
 
-<!-- GAME ENGINE (SUPPORTS BOTH BOT ARENA & REAL-TIME MULTIPLAYER ROOMS) -->
+<!-- STUDIO GAME ENGINE WITH AUTO-LIFTED SUGGESTED CARDS -->
 <script>
   window.currentUser = null;
   window.coins = 5000;
@@ -1335,6 +1757,13 @@
 
   const COLORS = ["red", "blue", "green", "yellow"];
   const VALUES = ["0","1","2","3","4","5","6","7","8","9","Skip","Reverse","+2"];
+
+  function formatCardSymbol(val) {
+    if (val === "Skip") return "⊘";
+    if (val === "Reverse") return "⇄";
+    if (val === "Wild") return "★";
+    return val;
+  }
 
   window.showScreen = function (id) {
     document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
@@ -1446,7 +1875,6 @@
     return deck.pop();
   }
 
-  /* START SOLO/BOT ARENA MATCH */
   function startBotMatch(entryFee, arenaName) {
     if (window.coins < entryFee) {
       alert("Not enough coins! Claim Daily Bonus or use Admin Gift.");
@@ -1457,14 +1885,13 @@
     updateCoinUI();
     currentBet = entryFee;
 
-    document.getElementById("arenaLabel").textContent = arenaName;
     document.getElementById("arenaPot").textContent = (entryFee * 4).toLocaleString();
 
     playersMeta = [
-      { name: window.currentUser.name, photo: window.currentUser.photo, isBot: false },
-      { name: "Ali_PK", photo: "", isBot: true },
-      { name: "Sara_Queen", photo: "", isBot: true },
-      { name: "Zain_Pro", photo: "", isBot: true }
+      { name: window.currentUser.name, photo: window.currentUser.photo, isBot: false, micOn: false },
+      { name: "Ali_PK", photo: "", isBot: true, micOn: false },
+      { name: "Sara_Queen", photo: "", isBot: true, micOn: false },
+      { name: "Zain_Pro", photo: "", isBot: true, micOn: false }
     ];
 
     deck = window.buildFreshDeck();
@@ -1481,16 +1908,14 @@
     gameActive = true;
 
     showScreen("gameScreen");
-    renderStudioArena(0);
+    renderStudioArena(0, true);
   }
 
-  /* SYNC LIVE MULTIPLAYER ROOM STATE */
   window.syncMultiplayerTable = function (data) {
     currentBet = data.bet || 1000;
-    document.getElementById("arenaLabel").textContent = "Room #" + data.code;
     document.getElementById("arenaPot").textContent = (currentBet * 4).toLocaleString();
 
-    playersMeta = [0, 1, 2, 3].map(i => data.players[i] || { name: "Bot", photo: "", isBot: true });
+    playersMeta = [0, 1, 2, 3].map(i => data.players[i] || { name: "Bot", photo: "", isBot: true, micOn: false });
     deck = data.deck || [];
     hands = [0, 1, 2, 3].map(i => (data.hands && data.hands[i]) ? data.hands[i] : []);
     discardTop = data.discardTop;
@@ -1504,7 +1929,7 @@
     }
 
     const mySeat = window.mpState.mySeat;
-    renderStudioArena(mySeat);
+    renderStudioArena(mySeat, true);
 
     if (data.status === "finished") {
       gameActive = false;
@@ -1513,7 +1938,6 @@
       return;
     }
 
-    // Host runs bot turns automatically in multiplayer rooms
     if (gameActive && window.mpState.isHost && playersMeta[turn]?.isBot) {
       setTimeout(() => runBotTurn(turn), 900);
     }
@@ -1523,8 +1947,7 @@
     return card.color === "wild" || card.color === activeColor || card.value === discardTop.value;
   }
 
-  function renderStudioArena(mySeat) {
-    // Rotate seats around table so mySeat is always at bottom
+  function renderStudioArena(mySeat, animateDiscard = false) {
     const leftSeat = (mySeat + 1) % 4;
     const topSeat  = (mySeat + 2) % 4;
     const rightSeat = (mySeat + 3) % 4;
@@ -1541,10 +1964,6 @@
       ? `<img src="${playersMeta[mySeat].photo}">`
       : playersMeta[mySeat].name.charAt(0).toUpperCase();
 
-    document.getElementById("turnBanner").textContent =
-      turn === mySeat ? "🔥 YOUR TURN!" : `${playersMeta[turn].name}'s Turn...`;
-
-    // Center Ring & Discard Pile
     const ring = document.getElementById("tableRing");
     ring.className = "center-ring ring-" + activeColor;
     document.getElementById("dirPill").textContent =
@@ -1552,28 +1971,70 @@
 
     const discEl = document.getElementById("discardCard");
     const showCol = discardTop.color === "wild" ? activeColor : discardTop.color;
-    discEl.className = "studio-card c-" + showCol;
-    discEl.innerHTML = `<span class="val-tl">${discardTop.value}</span><span class="val-center">${discardTop.value}</span>`;
+    const sym = formatCardSymbol(discardTop.value);
+    discEl.className = "studio-card c-" + showCol + (animateDiscard ? " toss-anim" : "");
+    discEl.innerHTML = `
+      <span class="val-tl">${sym}</span>
+      <span class="val-center">${sym}</span>
+      <span class="val-br">${sym}</span>
+    `;
 
-    // Render My Hand
+    // AUTO-SORT SUGGESTED / MATCHING CARDS TO THE FRONT & LIFT THEM UP ON YOUR TURN
+    const myCards = hands[mySeat] || [];
+    const isMyTurn = (gameActive && turn === mySeat);
+
+    if (isMyTurn && myCards.length > 1) {
+      myCards.sort((a, b) => {
+        const aMatch = canPlayCard(a) ? 0 : 1;
+        const bMatch = canPlayCard(b) ? 0 : 1;
+        if (aMatch !== bMatch) return aMatch - bMatch;
+        return a.color.localeCompare(b.color);
+      });
+    }
+
     const fanEl = document.getElementById("myHandFan");
     fanEl.innerHTML = "";
-    const myCards = hands[mySeat] || [];
+    let playableCount = 0;
+
     myCards.forEach((card, idx) => {
       const el = document.createElement("div");
-      const isPlayable = (turn === mySeat && canPlayCard(card));
-      el.className = `studio-card c-${card.color}${isPlayable ? " playable" : ""}`;
-      el.innerHTML = `<span class="val-tl">${card.value}</span><span class="val-center">${card.value}</span>`;
+      const isMatch = canPlayCard(card);
+      if (isMyTurn && isMatch) playableCount++;
+
+      let stateClass = "";
+      if (isMyTurn) {
+        stateClass = isMatch ? " suggested-up" : " dimmed-card";
+      }
+
+      const cardSym = formatCardSymbol(card.value);
+      el.className = `studio-card c-${card.color}${stateClass}`;
+      el.innerHTML = `
+        <span class="val-tl">${cardSym}</span>
+        <span class="val-center">${cardSym}</span>
+        <span class="val-br">${cardSym}</span>
+        ${isMyTurn && isMatch ? `<span class="suggest-tag">PLAY</span>` : ""}
+      `;
       el.onclick = () => onCardClicked(idx);
       fanEl.appendChild(el);
     });
+
+    if (isMyTurn) {
+      fanEl.scrollLeft = 0;
+      document.getElementById("turnBanner").textContent =
+        playableCount > 0
+          ? `🔥 ${playableCount} Suggested Card${playableCount > 1 ? "s" : ""} Ready!`
+          : "No match — Tap BONO Deck to Draw!";
+    } else {
+      document.getElementById("turnBanner").textContent = `${playersMeta[turn].name}'s Turn...`;
+    }
   }
 
   function setPodUI(pos, seatIdx) {
     const p = playersMeta[seatIdx];
     const pod = document.getElementById("pod" + pos);
     pod.classList.toggle("turn-glow", turn === seatIdx);
-    document.getElementById("name" + pos).textContent = p.name;
+    pod.classList.toggle("speaking-glow", !!p.micOn);
+    document.getElementById("name" + pos).textContent = (p.micOn ? "🎙️ " : "") + p.name;
     document.getElementById("cnt" + pos).textContent = (hands[seatIdx] || []).length;
     const av = document.getElementById("av" + pos);
     av.innerHTML = p.photo ? `<img src="${p.photo}">` : p.name.charAt(0).toUpperCase();
@@ -1597,7 +2058,7 @@
     const myHand = hands[mySeat];
     const card = myHand[idx];
     if (!canPlayCard(card)) {
-      document.getElementById("turnBanner").textContent = "Match Color or Number!";
+      document.getElementById("turnBanner").textContent = "Pick one of the lifted golden cards!";
       return;
     }
 
@@ -1693,7 +2154,7 @@
       });
     } else {
       turn = upcomingTurn;
-      renderStudioArena(0);
+      renderStudioArena(0, cardVal !== "DRAW");
       if (gameActive && turn !== 0) {
         setTimeout(() => runBotTurn(turn), 850);
       }
