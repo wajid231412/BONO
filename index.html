@@ -1,1705 +1,1013 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>BONO — Official Card Arena | Solo & 2v2 Multiplayer + Live Voice</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800;900&family=Noto+Nastaliq+Urdu:wght@400;700&display=swap" rel="stylesheet" />
-  <!-- PeerJS for P2P Internet Multiplayer Rooms + Live Group Voice Chat -->
-  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-  <!-- Firebase Compat SDK for Real Facebook Authentication & Cloud Sync -->
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <title>BONO - Online Multiplayer Card Game</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
   <style>
+    :root {
+      --bg-dark: #071912;
+      --bg-felt: #0d3b28;
+      --gold: #f5b942;
+      --gold-dark: #c98a18;
+      --green: #16a34a;
+      --card-red: #e11d48;
+      --card-blue: #2563eb;
+      --card-green: #16a34a;
+      --card-yellow: #eab308;
+      --card-wild: #1e1b4b;
+      --white: #ffffff;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
+
     body {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      background: radial-gradient(circle at top, #064e3b 0%, #022c22 55%, #020617 100%);
-      color: #f8fafc;
-      -webkit-tap-highlight-color: transparent;
-      user-select: none;
+      font-family: 'Poppins', sans-serif;
+      background: radial-gradient(circle at center, var(--bg-felt) 0%, var(--bg-dark) 100%);
+      color: var(--white);
+      min-height: 100vh;
       overflow-x: hidden;
-    }
-    .urdu-font { font-family: 'Noto Nastaliq Urdu', serif; line-height: 2; }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-
-    /* Card Styling */
-    .bono-card {
-      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease;
-      box-shadow: 0 8px 18px rgba(0,0,0,0.42), inset 0 1px 0 rgba(255,255,255,0.45);
-    }
-    .bono-card.playable:hover, .bono-card.playable:active {
-      transform: translateY(-14px) scale(1.06);
-      box-shadow: 0 16px 26px rgba(250, 204, 21, 0.45);
-      z-index: 30;
-    }
-    .card-red { background: linear-gradient(145deg, #ef4444 0%, #b91c1c 100%); }
-    .card-blue { background: linear-gradient(145deg, #3b82f6 0%, #1d4ed8 100%); }
-    .card-green { background: linear-gradient(145deg, #22c55e 0%, #15803d 100%); }
-    .card-yellow { background: linear-gradient(145deg, #facc15 0%, #ca8a04 100%); color: #0f172a; }
-    .card-wild {
-      background: conic-gradient(from 45deg, #ef4444 0deg 90deg, #3b82f6 90deg 180deg, #facc15 180deg 270deg, #22c55e 270deg 360deg);
+      display: flex;
+      flex-direction: column;
     }
 
-    @keyframes pulseRing {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.7); }
-      50% { box-shadow: 0 0 0 12px rgba(250, 204, 21, 0); }
-    }
-    .bono-glow { animation: pulseRing 1.4s infinite; }
+    .screen { display: none; width: 100%; min-height: 100vh; flex-direction: column; }
+    .screen.active { display: flex; }
 
-    @keyframes voiceSpeak {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.85); }
-      50% { box-shadow: 0 0 0 8px rgba(52, 211, 153, 0); }
+    /* LOGIN SCREEN */
+    #loginScreen {
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+      text-align: center;
+      background: radial-gradient(circle at top, #134e35 0%, #05120d 100%);
     }
-    .speaking-ring { animation: voiceSpeak 1s infinite; border-color: #34d399 !important; }
 
-    @keyframes shakeTable {
-      0%, 100% { transform: translateX(0); }
-      25% { transform: translateX(-6px); }
-      75% { transform: translateX(6px); }
+    .logo-badge {
+      background: linear-gradient(135deg, #ffd166, #d97706);
+      color: #1a1200;
+      font-family: 'Fredoka One', cursive;
+      font-size: 3.6rem;
+      letter-spacing: 4px;
+      padding: 16px 40px;
+      border-radius: 28px;
+      box-shadow: 0 12px 35px rgba(245, 185, 66, 0.4), inset 0 3px 6px rgba(255,255,255,0.7);
+      border: 4px solid #fff3c4;
+      transform: rotate(-3deg);
+      margin-bottom: 12px;
     }
-    .shake-fx { animation: shakeTable 0.32s ease-in-out; }
+
+    .tagline {
+      color: #a7f3d0;
+      font-size: 0.95rem;
+      margin-bottom: 36px;
+      font-weight: 600;
+      letter-spacing: 1px;
+    }
+
+    .login-card {
+      background: rgba(255, 255, 255, 0.07);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 24px;
+      padding: 28px 22px;
+      width: 100%;
+      max-width: 380px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.45);
+    }
+
+    .btn {
+      width: 100%;
+      padding: 14px 18px;
+      border-radius: 14px;
+      border: none;
+      font-family: 'Poppins', sans-serif;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      margin-bottom: 14px;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .btn-fb {
+      background: linear-gradient(180deg, #1877f2, #0c5dc7);
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(24, 119, 242, 0.4);
+    }
+
+    .btn-guest {
+      background: linear-gradient(180deg, var(--gold), var(--gold-dark));
+      color: #1c1300;
+      box-shadow: 0 6px 18px rgba(245, 185, 66, 0.35);
+    }
+
+    .btn-green {
+      background: linear-gradient(180deg, #22c55e, #15803d);
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(22, 163, 74, 0.35);
+    }
+
+    .auth-status {
+      font-size: 0.82rem;
+      color: #fde68a;
+      min-height: 20px;
+      margin-top: 6px;
+    }
+
+    /* TOP BAR */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 16px;
+      background: rgba(0, 0, 0, 0.38);
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .profile-pill {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 2px solid var(--gold);
+      object-fit: cover;
+      background: #14532d;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      color: var(--gold);
+      overflow: hidden;
+    }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+    .player-meta { display: flex; flex-direction: column; }
+    .player-name { font-weight: 700; font-size: 0.92rem; max-width: 125px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .player-id { font-size: 0.7rem; color: #a7f3d0; }
+
+    .coin-pill {
+      background: linear-gradient(90deg, #291d00, #4a3500);
+      border: 1.5px solid var(--gold);
+      padding: 6px 14px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 800;
+      color: #fde047;
+      font-size: 0.95rem;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    }
+
+    /* LOBBY */
+    .lobby-body {
+      padding: 18px 16px 32px;
+      max-width: 520px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .section-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--gold);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .tier-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .tier-card {
+      background: linear-gradient(160deg, rgba(255,255,255,0.11), rgba(255,255,255,0.03));
+      border: 1.5px solid rgba(245, 185, 66, 0.35);
+      border-radius: 18px;
+      padding: 16px 12px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .tier-card:active { transform: scale(0.96); border-color: var(--gold); }
+    .tier-name { font-weight: 800; font-size: 1rem; color: #fff; margin-bottom: 4px; }
+    .tier-entry { font-size: 0.8rem; color: #a7f3d0; margin-bottom: 8px; }
+    .tier-prize {
+      background: rgba(245, 185, 66, 0.18);
+      color: #fde047;
+      font-weight: 800;
+      font-size: 0.85rem;
+      padding: 5px 8px;
+      border-radius: 10px;
+    }
+
+    .lobby-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .mini-btn {
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.2);
+      color: #fff;
+      padding: 11px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    /* GAME TABLE */
+    #gameScreen {
+      justify-content: space-between;
+      padding-bottom: 14px;
+    }
+
+    .opponents-row {
+      display: flex;
+      justify-content: space-around;
+      padding: 10px 8px;
+      gap: 6px;
+    }
+
+    .opp-box {
+      background: rgba(0,0,0,0.35);
+      border: 1.5px solid rgba(255,255,255,0.15);
+      border-radius: 14px;
+      padding: 8px 10px;
+      text-align: center;
+      min-width: 92px;
+      transition: all 0.2s ease;
+    }
+    .opp-box.active-turn {
+      border-color: var(--gold);
+      box-shadow: 0 0 16px rgba(245, 185, 66, 0.55);
+      background: rgba(245, 185, 66, 0.16);
+    }
+    .opp-name { font-size: 0.76rem; font-weight: 700; }
+    .opp-cards { font-size: 0.85rem; font-weight: 800; color: #fde047; margin-top: 2px; }
+
+    .table-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      my: auto;
+    }
+
+    .pot-banner {
+      background: rgba(0,0,0,0.45);
+      border: 1px solid var(--gold);
+      padding: 5px 16px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #fde047;
+    }
+
+    .piles-area {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+    }
+
+    .uno-card {
+      width: 74px;
+      height: 110px;
+      border-radius: 14px;
+      border: 3px solid #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Fredoka One', cursive;
+      font-size: 1.65rem;
+      color: #fff;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.45);
+      position: relative;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+      flex-shrink: 0;
+    }
+    .uno-card .corner {
+      position: absolute;
+      top: 5px;
+      left: 7px;
+      font-size: 0.75rem;
+      font-family: 'Poppins', sans-serif;
+      font-weight: 800;
+    }
+    .c-red { background: linear-gradient(145deg, #f43f5e, #be123c); }
+    .c-blue { background: linear-gradient(145deg, #3b82f6, #1d4ed8); }
+    .c-green { background: linear-gradient(145deg, #22c55e, #15803d); }
+    .c-yellow { background: linear-gradient(145deg, #facc15, #ca8a04); color: #1c1300; }
+    .c-wild { background: conic-gradient(from 45deg, #e11d48, #2563eb, #16a34a, #eab308, #e11d48); text-shadow: 0 2px 6px #000; }
+    .c-back {
+      background: repeating-linear-gradient(45deg, #064e3b, #064e3b 8px, #047857 8px, #047857 16px);
+      border-color: var(--gold);
+      color: var(--gold);
+      font-size: 1rem;
+    }
+
+    .active-color-pill {
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 4px 14px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.12);
+    }
+
+    .player-area {
+      padding: 8px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .turn-indicator {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #a7f3d0;
+    }
+
+    .hand-scroll {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      width: 100%;
+      padding: 8px 6px 12px;
+      justify-content: flex-start;
+    }
+    .hand-scroll .uno-card:hover, .hand-scroll .uno-card:active {
+      transform: translateY(-10px);
+    }
+
+    .bono-shout-btn {
+      background: linear-gradient(180deg, #ef4444, #b91c1c);
+      color: #fff;
+      border: 2px solid #fde047;
+      padding: 8px 24px;
+      border-radius: 999px;
+      font-family: 'Fredoka One', cursive;
+      font-size: 1.05rem;
+      letter-spacing: 1px;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(239, 68, 68, 0.5);
+    }
+
+    /* MODALS */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.75);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      background: #0c2e20;
+      border: 2px solid var(--gold);
+      border-radius: 22px;
+      padding: 22px;
+      width: 100%;
+      max-width: 360px;
+      text-align: center;
+    }
+
+    .color-choices {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .color-btn {
+      padding: 14px;
+      border-radius: 12px;
+      border: 2px solid #fff;
+      font-weight: 800;
+      color: #fff;
+      cursor: pointer;
+    }
+
+    input.field {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.25);
+      background: rgba(0,0,0,0.35);
+      color: #fff;
+      margin-bottom: 10px;
+      font-family: 'Poppins', sans-serif;
+    }
   </style>
 </head>
-<body class="max-w-md mx-auto min-h-screen flex flex-col justify-between relative shadow-2xl border-x border-emerald-500/20">
+<body>
 
-  <!-- ==================== 1. LOGIN GATE SCREEN (FACEBOOK + GUEST ONLY) ==================== -->
-  <div id="screen-login" class="min-h-screen flex flex-col justify-between p-5 bg-gradient-to-b from-emerald-950 via-[#042f2e] to-slate-950">
-    <div class="flex items-center justify-between">
-      <span class="px-3 py-1 rounded-full bg-amber-400/15 border border-amber-400/30 text-amber-300 text-[11px] font-extrabold tracking-wider">
-        OFFICIAL CARD ARENA
-      </span>
-      <button onclick="toggleLang()" id="loginLangBtn" class="px-3 py-1 rounded-full bg-white/10 text-white text-xs font-bold border border-white/15">
-        اردو
-      </button>
-    </div>
+  <!-- SCREEN 1: LOGIN -->
+  <div id="loginScreen" class="screen active">
+    <div class="logo-badge">BONO</div>
+    <div class="tagline">ROYAL MULTIPLAYER CARD ARENA</div>
 
-    <!-- Brand Hero Logo -->
-    <div class="text-center space-y-4 my-auto py-4">
-      <div class="relative mx-auto w-32 h-44 rounded-3xl card-wild p-2 shadow-2xl rotate-[-6deg] border-4 border-white flex items-center justify-center">
-        <div class="w-full h-full rounded-2xl bg-slate-950/90 flex flex-col items-center justify-center transform rotate-[6deg] px-2">
-          <span class="text-3xl font-black tracking-tighter bg-gradient-to-r from-amber-300 via-yellow-400 to-amber-500 bg-clip-text text-transparent drop-shadow">
-            BONO
-          </span>
-          <span class="text-[10px] font-extrabold text-emerald-300 tracking-widest mt-1">SOLO • 2v2 • VOICE</span>
-        </div>
-      </div>
-
-      <div>
-        <h1 class="text-3xl font-black tracking-tight text-white">Welcome to <span class="text-amber-400">BONO</span></h1>
-        <p id="loginTagline" class="text-xs text-emerald-200/90 mt-1 max-w-xs mx-auto">
-          Original Rules • Online Room Code • 2v2 Team Vision • Live Voice Chat
-        </p>
-      </div>
-
-      <!-- Facebook 100,000 Coins Promo Banner -->
-      <div class="bg-gradient-to-r from-amber-500/20 via-yellow-400/25 to-amber-500/20 border border-amber-400/50 rounded-2xl p-3.5 max-w-xs mx-auto">
-        <div class="text-[11px] font-extrabold uppercase tracking-wider text-amber-300">🎁 Facebook Sign-In Reward</div>
-        <div class="text-xl font-black text-white mt-0.5">+100,000 BONO Coins</div>
-        <p class="text-[11px] text-emerald-100 mt-0.5">Sign in with your Facebook ID to claim 100,000 free coins instantly!</p>
-      </div>
-    </div>
-
-    <!-- Login Action Buttons (ONLY Facebook & Guest) -->
-    <div class="space-y-3 pb-3">
-      <button onclick="loginWithFacebook()"
-        class="w-full py-3.5 px-4 rounded-2xl bg-[#1877F2] hover:bg-[#166fe5] text-white font-extrabold text-sm shadow-lg shadow-blue-950/60 flex items-center justify-center gap-3 active:scale-[0.98] transition">
-        <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
-        <span>Continue with Facebook (+100,000 Coins)</span>
+    <div class="login-card">
+      <button id="fbLoginBtn" class="btn btn-fb" onclick="loginWithFacebook()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M22.675 0h-21.35c-.732 0-1.325.593-1.325 1.325v21.351c0 .731.593 1.324 1.325 1.324h11.495v-9.294h-3.128v-3.622h3.128v-2.671c0-3.1 1.893-4.788 4.659-4.788 1.325 0 2.463.099 2.795.143v3.24l-1.918.001c-1.504 0-1.795.715-1.795 1.763v2.313h3.587l-.467 3.622h-3.12v9.293h6.116c.73 0 1.323-.593 1.323-1.325v-21.35c0-.732-.593-1.325-1.325-1.325z"/></svg>
+        Continue with Facebook
       </button>
 
-      <div class="bg-white/5 border border-white/10 rounded-2xl p-3 space-y-2.5">
-        <div class="flex items-center justify-between text-[11px]">
-          <span class="font-bold text-slate-300">Quick Guest Play</span>
-          <span class="text-amber-300 font-bold">Starter: 2,500 Coins</span>
-        </div>
-        <div class="flex gap-2">
-          <input id="guestNameInput" type="text" maxlength="16" placeholder="Enter your nickname..."
-            class="flex-1 bg-slate-900/90 border border-white/15 rounded-xl px-3 py-2.5 text-xs font-bold text-white outline-none focus:border-amber-400" />
-          <button onclick="loginAsGuest()"
-            class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs shrink-0 active:scale-95 transition">
-            Play Guest
-          </button>
-        </div>
-      </div>
-
-      <div class="text-center pt-1">
-        <button onclick="openAdminSetupModal()" class="text-[11px] text-slate-400 hover:text-amber-300 underline">
-          Owner Setup (Facebook App ID & Admin Coins)
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== 2. MAIN LOBBY SCREEN ==================== -->
-  <div id="screen-lobby" class="hidden min-h-screen flex flex-col justify-between pb-6">
-    <!-- Top Player Profile & Coin Bar -->
-    <header class="sticky top-0 z-30 bg-emerald-950/90 backdrop-blur border-b border-amber-400/20 px-4 py-3 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <div onclick="handleSecretAdminTap()" id="lobbyAvatarBox"
-          class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 text-emerald-950 font-black text-lg flex items-center justify-center shadow cursor-pointer overflow-hidden shrink-0 border-2 border-white/40">
-          W
-        </div>
-        <div class="min-w-0">
-          <div class="flex items-center gap-1.5">
-            <h2 id="lobbyPlayerName" class="font-extrabold text-sm text-white truncate">Player</h2>
-            <span id="lobbyAuthBadge" class="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-blue-600 text-white">FB</span>
-          </div>
-          <p id="lobbyPlayerId" class="text-[10px] font-bold text-emerald-300 tracking-wider">ID: BONO-0000</p>
-        </div>
-      </div>
-
-      <!-- Coin Balance Pill -->
-      <div class="flex items-center gap-2 shrink-0">
-        <div class="bg-black/45 border border-amber-400/40 rounded-full px-3 py-1.5 flex items-center gap-1.5">
-          <span class="text-sm">🪙</span>
-          <span id="lobbyCoinBalance" class="text-xs font-black text-amber-300">0</span>
-        </div>
-        <button onclick="toggleLang()" id="lobbyLangBtn" class="px-2.5 py-1.5 rounded-xl bg-white/10 text-[11px] font-bold text-white">
-          اردو
-        </button>
-      </div>
-    </header>
-
-    <main class="p-4 space-y-4 flex-1">
-      <!-- STEP 1: SELECT BET TABLE TIER (1,000 / 5,000 / 10,000 COINS) -->
-      <div class="bg-white/5 border border-white/10 rounded-3xl p-4 space-y-3">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-extrabold uppercase tracking-wider text-amber-300">1. Choose Table Bet</span>
-          <span class="text-[11px] text-emerald-200">Winner takes pot!</span>
-        </div>
-        <div class="grid grid-cols-3 gap-2">
-          <button onclick="selectBetTier(1000)" id="bet-1000"
-            class="bet-btn rounded-2xl p-3 border-2 border-amber-400 bg-amber-400/20 text-center transition">
-            <div class="text-lg">🥉</div>
-            <div class="text-xs font-black text-white mt-0.5">1,000</div>
-            <div class="text-[10px] font-bold text-amber-300">Bronze</div>
-          </button>
-          <button onclick="selectBetTier(5000)" id="bet-5000"
-            class="bet-btn rounded-2xl p-3 border-2 border-white/10 bg-white/5 text-center transition">
-            <div class="text-lg">🥈</div>
-            <div class="text-xs font-black text-white mt-0.5">5,000</div>
-            <div class="text-[10px] font-bold text-slate-300">Silver</div>
-          </button>
-          <button onclick="selectBetTier(10000)" id="bet-10000"
-            class="bet-btn rounded-2xl p-3 border-2 border-white/10 bg-white/5 text-center transition">
-            <div class="text-lg">🥇</div>
-            <div class="text-xs font-black text-white mt-0.5">10,000</div>
-            <div class="text-[10px] font-bold text-amber-300">Gold VIP</div>
-          </button>
-        </div>
-      </div>
-
-      <!-- STEP 2: ONLINE ROOM MULTIPLAYER (ROOM CODE + LIVE MIC + SOLO / 2v2) -->
-      <div class="bg-gradient-to-br from-emerald-900/90 to-teal-950 border border-emerald-400/35 rounded-3xl p-4 shadow-xl space-y-3">
-        <div class="flex items-center justify-between">
-          <div>
-            <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-300 block">🌐 INTERNET MULTIPLAYER + MIC</span>
-            <h3 class="text-base font-black text-white">Play Online with Room Code</h3>
-          </div>
-          <span class="px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-extrabold">🎙️ Voice Ready</span>
-        </div>
-
-        <!-- Mode Selector for Online Room -->
-        <div class="grid grid-cols-2 gap-2 bg-black/30 p-1 rounded-2xl">
-          <button onclick="setOnlineMode('solo')" id="onlineMode-solo"
-            class="py-2 rounded-xl bg-amber-400 text-emerald-950 text-xs font-black transition">
-            👤 Solo (2–4 Players)
-          </button>
-          <button onclick="setOnlineMode('2v2')" id="onlineMode-2v2"
-            class="py-2 rounded-xl text-emerald-100 text-xs font-bold transition">
-            🤝 2v2 Team Mode
-          </button>
-        </div>
-
-        <button onclick="createOnlineRoom()"
-          class="w-full py-3 rounded-2xl bg-gradient-to-r from-amber-400 to-yellow-500 text-emerald-950 font-black text-xs shadow-lg active:scale-[0.98] transition">
-          ➕ Create Online Room & Get Code
-        </button>
-
-        <div class="flex gap-2 pt-1">
-          <input id="joinRoomCodeInput" type="text" maxlength="8" placeholder="Enter Room Code (e.g. BONO45)"
-            class="flex-1 uppercase bg-black/40 border border-white/20 rounded-xl px-3 py-2.5 text-xs font-extrabold text-white placeholder-slate-400 outline-none focus:border-amber-400" />
-          <button onclick="joinOnlineRoom()"
-            class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-emerald-950 font-black text-xs shrink-0">
-            Join Room
-          </button>
-        </div>
-      </div>
-
-      <!-- STEP 3: INSTANT SOLO / 2v2 PRACTICE VS SMART BOTS -->
-      <div class="bg-white/5 border border-white/10 rounded-3xl p-4 space-y-3">
-        <div class="flex items-center justify-between">
-          <h3 class="text-sm font-black text-white">⚡ Quick Match (Instant Start)</h3>
-          <span class="text-[11px] font-bold text-amber-300">15s Timer • All Rules</span>
-        </div>
-
-        <div class="grid grid-cols-2 gap-2.5">
-          <button onclick="startOfflineMatch('solo', 2)"
-            class="p-3.5 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/10 text-left space-y-1 active:scale-[0.98] transition">
-            <div class="text-xl">⚔️</div>
-            <div class="text-xs font-black text-white">1v1 Solo Duel</div>
-            <div class="text-[10px] text-emerald-200">2 Players • Win 2x Bet</div>
-          </button>
-
-          <button onclick="startOfflineMatch('solo', 4)"
-            class="p-3.5 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/10 text-left space-y-1 active:scale-[0.98] transition">
-            <div class="text-xl">👑</div>
-            <div class="text-xs font-black text-white">4-Player Solo FFA</div>
-            <div class="text-[10px] text-emerald-200">4 Players • Win 4x Bet</div>
-          </button>
-
-          <button onclick="startOfflineMatch('2v2', 4)"
-            class="col-span-2 p-3.5 rounded-2xl bg-gradient-to-r from-indigo-900/80 to-purple-900/80 hover:opacity-95 border border-indigo-400/30 flex items-center justify-between active:scale-[0.98] transition">
-            <div class="flex items-center gap-3">
-              <span class="text-2xl">🤝</span>
-              <div class="text-left">
-                <div class="text-xs font-black text-white">2v2 Team Battle (Mattel Partner Vision)</div>
-                <div class="text-[10px] text-indigo-200">See your partner's cards & win together!</div>
-              </div>
-            </div>
-            <span class="px-2.5 py-1 rounded-xl bg-amber-400 text-emerald-950 text-[10px] font-black">PLAY</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- STATS & LOGOUT / OWNER BUTTONS -->
-      <div class="grid grid-cols-3 gap-2 text-center bg-black/30 rounded-2xl p-3 border border-white/10">
-        <div>
-          <div id="statWins" class="text-base font-black text-amber-400">0</div>
-          <div class="text-[10px] text-slate-300 font-bold">Matches Won</div>
-        </div>
-        <div class="border-x border-white/10">
-          <div id="statTotalPts" class="text-base font-black text-emerald-300">0</div>
-          <div class="text-[10px] text-slate-300 font-bold">Career Points</div>
-        </div>
-        <div>
-          <button onclick="openAdminSetupModal()" class="text-[11px] font-extrabold text-amber-300 underline mt-1">
-            👑 Owner Panel
-          </button>
-          <button onclick="logoutPlayer()" class="block mx-auto text-[10px] text-rose-400 mt-0.5">
-            Switch Account
-          </button>
-        </div>
-      </div>
-    </main>
-  </div>
-
-  <!-- ==================== 3. ONLINE WAITING ROOM LOBBY (WITH LIVE VOICE) ==================== -->
-  <div id="screen-room-wait" class="hidden min-h-screen flex flex-col justify-between p-4 bg-emerald-950">
-    <div class="space-y-4">
-      <div class="flex items-center justify-between">
-        <button onclick="leaveOnlineRoom()" class="px-3 py-1.5 rounded-xl bg-white/10 text-xs font-bold text-white">← Leave</button>
-        <span id="waitRoomModeBadge" class="px-3 py-1 rounded-full bg-amber-400/20 text-amber-300 text-xs font-extrabold">SOLO ROOM</span>
-      </div>
-
-      <div class="bg-black/40 border-2 border-amber-400/50 rounded-3xl p-4 text-center space-y-2">
-        <span class="text-[10px] uppercase tracking-widest text-emerald-300 font-extrabold">SHARE THIS ROOM CODE</span>
-        <div class="flex items-center justify-center gap-2">
-          <span id="displayRoomCode" class="text-3xl font-black tracking-widest text-amber-400">BONO88</span>
-          <button onclick="copyRoomCode()" class="px-3 py-1.5 rounded-xl bg-amber-400 text-emerald-950 text-xs font-black">Copy</button>
-        </div>
-        <p id="waitRoomBetInfo" class="text-xs text-slate-300 font-bold">Table Bet: 1,000 Coins</p>
-      </div>
-
-      <!-- Live Room Voice Bar -->
-      <div class="bg-emerald-900/70 border border-emerald-400/30 rounded-2xl p-3 flex items-center justify-between">
-        <div class="flex items-center gap-2.5">
-          <span class="text-xl">🎙️</span>
-          <div>
-            <div class="text-xs font-extrabold text-white">Room Group Voice Chat</div>
-            <div id="waitVoiceStatus" class="text-[11px] text-emerald-300">Tap Mic to talk with friends</div>
-          </div>
-        </div>
-        <button onclick="toggleRoomMic()" id="waitMicBtn" class="px-3.5 py-2 rounded-xl bg-rose-600 text-white text-xs font-black">
-          🎙️ Mic Off
-        </button>
-      </div>
-
-      <!-- Connected Players List -->
-      <div class="space-y-2">
-        <h4 class="text-xs font-extrabold text-emerald-200 uppercase">Players in Room (2 to 4)</h4>
-        <div id="roomPlayersList" class="space-y-2"></div>
-      </div>
-    </div>
-
-    <div class="space-y-2 pt-4">
-      <button id="hostStartOnlineBtn" onclick="hostStartOnlineGame()"
-        class="hidden w-full py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 to-yellow-500 text-emerald-950 font-black text-sm shadow-xl">
-        🚀 Start Online Match Now
+      <button class="btn btn-guest" onclick="loginAsGuest()">
+        Play as Guest (5,000 Free Coins)
       </button>
-      <p id="guestWaitNote" class="text-center text-xs text-emerald-300 font-bold">Waiting for Room Host to start the game...</p>
+
+      <div id="authStatus" class="auth-status"></div>
     </div>
   </div>
 
-  <!-- ==================== 4. ACTIVE BONO GAME TABLE SCREEN ==================== -->
-  <div id="screen-game" class="hidden min-h-screen flex flex-col justify-between p-2.5 bg-[radial-gradient(circle_at_center,#065f46_0%,#022c22_70%,#020617_100%)] relative overflow-hidden">
-
-    <!-- TOP BAR: EXIT, POT, LIVE VOICE CONTROLS & DIRECTION -->
-    <div class="flex items-center justify-between gap-1.5 bg-black/45 backdrop-blur px-2.5 py-2 rounded-2xl border border-white/10 z-20">
-      <button onclick="confirmExitGame()" class="px-2.5 py-1.5 rounded-xl bg-white/10 text-[11px] font-bold text-slate-200">✕</button>
-
-      <div class="flex items-center gap-1.5 bg-amber-500/20 border border-amber-400/30 px-2.5 py-1 rounded-xl">
-        <span class="text-xs">🪙</span>
-        <span id="gamePotDisplay" class="text-xs font-black text-amber-300">Pot: 2,000</span>
-      </div>
-
-      <!-- In-Game Mic & Speaker Buttons -->
-      <div class="flex items-center gap-1.5">
-        <button onclick="toggleRoomMic()" id="gameMicBtn" class="px-2.5 py-1.5 rounded-xl bg-slate-800 border border-white/15 text-[11px] font-extrabold text-white">
-          🎙️ Off
-        </button>
-        <button onclick="toggleSpeakerMute()" id="gameSpeakerBtn" class="px-2.5 py-1.5 rounded-xl bg-emerald-700 text-[11px] font-extrabold text-white">
-          🔊
-        </button>
-      </div>
-    </div>
-
-    <!-- OPPONENTS ROW (TOP & SIDES) -->
-    <div id="opponentsArea" class="grid grid-cols-3 gap-1.5 my-1 z-10"></div>
-
-    <!-- 2v2 PARTNER CARDS PEEK STRIP (ONLY VISIBLE IN 2v2 TEAM MODE) -->
-    <div id="partnerVisionStrip" class="hidden bg-indigo-950/85 border border-indigo-400/40 rounded-2xl px-2.5 py-1.5 flex items-center justify-between gap-2 z-10">
-      <span class="text-[10px] font-extrabold text-indigo-200 shrink-0">🤝 Partner Hand:</span>
-      <div id="partnerCardsRow" class="flex gap-1 overflow-x-auto no-scrollbar"></div>
-    </div>
-
-    <!-- CENTER ARENA: DRAW DECK, DISCARD PILE, TURN TIMER, BONO & CATCH BUTTONS -->
-    <div id="centerTableArena" class="my-auto py-2 flex flex-col items-center justify-center space-y-2.5 relative z-10">
-      <!-- Turn Status & 15s Timer Pill -->
-      <div class="flex items-center gap-2 bg-black/55 px-3.5 py-1.5 rounded-full border border-white/15">
-        <span id="turnDirectionIcon" class="text-sm font-black text-amber-400">↻</span>
-        <span id="turnIndicatorText" class="text-xs font-extrabold text-white">Your Turn</span>
-        <span id="turnTimerBadge" class="px-2 py-0.5 rounded-full bg-amber-400 text-emerald-950 text-[11px] font-black">15s</span>
-      </div>
-
-      <!-- Active Color Indicator -->
-      <div class="flex items-center gap-2 text-[11px] font-extrabold">
-        <span class="text-slate-300">Active Color:</span>
-        <span id="activeColorPill" class="px-3 py-0.5 rounded-full uppercase text-white bg-red-600 shadow">RED</span>
-      </div>
-
-      <!-- Deck + Discard Pile + Action Buttons -->
-      <div class="flex items-center justify-center gap-4">
-        <!-- Draw Pile -->
-        <button onclick="humanDrawCard()" id="drawDeckBtn"
-          class="w-20 h-28 rounded-2xl bg-slate-950 border-2 border-amber-400/70 shadow-xl flex flex-col items-center justify-center active:scale-95 transition relative">
-          <div class="w-14 h-20 rounded-xl card-wild flex items-center justify-center">
-            <span class="bg-slate-950/90 text-amber-400 font-black text-xs px-1.5 py-0.5 rounded">BONO</span>
-          </div>
-          <span class="text-[9px] font-extrabold text-amber-300 mt-1">DRAW</span>
-        </button>
-
-        <!-- Current Discard Top Card -->
-        <div id="discardPileCard"
-          class="w-22 h-30 w-20 h-28 rounded-2xl card-red border-2 border-white flex flex-col items-center justify-center font-black shadow-2xl">
-          <span class="text-3xl">7</span>
+  <!-- SCREEN 2: LOBBY -->
+  <div id="lobbyScreen" class="screen">
+    <div class="topbar">
+      <div class="profile-pill">
+        <div id="playerAvatar" class="avatar">B</div>
+        <div class="player-meta">
+          <div id="playerName" class="player-name">Player</div>
+          <div id="playerIdText" class="player-id">ID: #0000</div>
         </div>
+      </div>
+      <div class="coin-pill">
+        <span>🪙</span>
+        <span id="coinBalance">5,000</span>
+      </div>
+    </div>
 
-        <!-- BONO! Shout & CATCH! Penalty Buttons -->
-        <div class="flex flex-col gap-2">
-          <button onclick="pressBonoShout()" id="btnBonoShout"
-            class="px-3.5 py-2.5 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 text-emerald-950 font-black text-xs shadow-lg active:scale-90 transition">
-            🔥 BONO!
-          </button>
-          <button onclick="pressCatchBono()" id="btnCatchBono"
-            class="hidden px-3 py-2 rounded-2xl bg-rose-600 text-white font-black text-[11px] shadow-lg bono-glow active:scale-90 transition">
-            🚨 CATCH!
-          </button>
+    <div class="lobby-body">
+      <div class="section-title">
+        <span>Select Betting Table</span>
+        <span style="font-size:0.75rem;color:#a7f3d0;">4 Players • Winner Takes Pot</span>
+      </div>
+
+      <div class="tier-grid">
+        <div class="tier-card" onclick="startMatch(500, 'Bronze Arena')">
+          <div class="tier-name">Bronze Arena</div>
+          <div class="tier-entry">Entry: 500 Coins</div>
+          <div class="tier-prize">Win: 2,000 🪙</div>
+        </div>
+        <div class="tier-card" onclick="startMatch(2000, 'Silver Club')">
+          <div class="tier-name">Silver Club</div>
+          <div class="tier-entry">Entry: 2,000 Coins</div>
+          <div class="tier-prize">Win: 8,000 🪙</div>
+        </div>
+        <div class="tier-card" onclick="startMatch(10000, 'Gold Royale')">
+          <div class="tier-name">Gold Royale</div>
+          <div class="tier-entry">Entry: 10,000 Coins</div>
+          <div class="tier-prize">Win: 40,000 🪙</div>
+        </div>
+        <div class="tier-card" onclick="startMatch(50000, 'Diamond VIP')">
+          <div class="tier-name">Diamond VIP</div>
+          <div class="tier-entry">Entry: 50,000 Coins</div>
+          <div class="tier-prize">Win: 200,000 🪙</div>
         </div>
       </div>
 
-      <!-- Live Table Event Toast -->
-      <div id="tableToastMsg" class="text-[11px] font-bold text-amber-200 bg-black/40 px-3 py-1 rounded-full min-h-[24px] text-center">
-        Match started! Match color or number.
+      <div class="lobby-actions">
+        <button class="mini-btn" onclick="claimDailyBonus()">🎁 Daily +1,000 Coins</button>
+        <button class="mini-btn" onclick="openAdminModal()">👑 Admin Gift Panel</button>
+      </div>
+
+      <button class="mini-btn" style="border-color:#f87171;color:#fecaca;" onclick="logoutUser()">Logout / Switch Account</button>
+    </div>
+  </div>
+
+  <!-- SCREEN 3: GAME TABLE -->
+  <div id="gameScreen" class="screen">
+    <div class="topbar">
+      <button class="mini-btn" style="padding:6px 12px;" onclick="leaveGame()">← Lobby</button>
+      <div id="arenaTitle" style="font-weight:800;color:var(--gold);font-size:0.9rem;">Bronze Arena</div>
+      <div class="coin-pill"><span>🪙</span><span id="gameCoins">5,000</span></div>
+    </div>
+
+    <div class="opponents-row">
+      <div id="opp1" class="opp-box">
+        <div class="opp-name">Ali_PK</div>
+        <div class="opp-cards">🃏 7</div>
+      </div>
+      <div id="opp2" class="opp-box">
+        <div class="opp-name">Sara_Queen</div>
+        <div class="opp-cards">🃏 7</div>
+      </div>
+      <div id="opp3" class="opp-box">
+        <div class="opp-name">Zain_Pro</div>
+        <div class="opp-cards">🃏 7</div>
       </div>
     </div>
 
-    <!-- QUICK REACTION EMOTES BAR -->
-    <div class="flex items-center justify-center gap-2 pb-1 z-20">
-      <button onclick="sendQuickEmote('😂')" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-sm">😂</button>
-      <button onclick="sendQuickEmote('🔥')" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-sm">🔥</button>
-      <button onclick="sendQuickEmote('😱')" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-sm">😱</button>
-      <button onclick="sendQuickEmote('👏')" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-sm">👏</button>
-      <button onclick="sendQuickEmote('😭')" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-sm">😭</button>
-      <span id="emoteDisplayBanner" class="text-xs font-extrabold text-amber-300 ml-1"></span>
-    </div>
-
-    <!-- PLAYER'S OWN HAND (BOTTOM SCROLLABLE FAN) -->
-    <div class="bg-black/45 backdrop-blur-md border-t border-white/15 rounded-t-3xl pt-2.5 pb-3 px-2 z-20">
-      <div class="flex items-center justify-between px-2 mb-1.5">
-        <span id="myHandLabel" class="text-[11px] font-extrabold text-emerald-200">Your Cards (7)</span>
-        <span id="myTeamBadge" class="hidden text-[10px] font-black px-2 py-0.5 rounded bg-indigo-600 text-white">TEAM A</span>
+    <div class="table-center">
+      <div id="potDisplay" class="pot-banner">🏆 Pot: 2,000 Coins</div>
+      <div class="piles-area">
+        <div class="uno-card c-back" onclick="playerDrawCard()">DRAW<br>+1</div>
+        <div id="discardPile" class="uno-card c-red">7</div>
       </div>
-      <div id="playerHandContainer" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-2 px-1 min-h-[108px]"></div>
+      <div id="activeColorBadge" class="active-color-pill">Active Color: RED</div>
     </div>
 
-    <!-- WILD COLOR PICKER MODAL -->
-    <div id="wildColorModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-      <div class="bg-slate-900 border-2 border-amber-400 rounded-3xl p-5 w-full max-w-xs text-center space-y-4 shadow-2xl">
-        <h3 class="font-black text-base text-white">Choose Wild Color</h3>
-        <div class="grid grid-cols-2 gap-3">
-          <button onclick="confirmWildColor('red')" class="py-4 rounded-2xl card-red font-black text-white text-sm shadow">RED</button>
-          <button onclick="confirmWildColor('blue')" class="py-4 rounded-2xl card-blue font-black text-white text-sm shadow">BLUE</button>
-          <button onclick="confirmWildColor('green')" class="py-4 rounded-2xl card-green font-black text-white text-sm shadow">GREEN</button>
-          <button onclick="confirmWildColor('yellow')" class="py-4 rounded-2xl card-yellow font-black text-slate-950 text-sm shadow">YELLOW</button>
-        </div>
+    <div class="player-area">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div id="turnText" class="turn-indicator">Your Turn! Play a matching card</div>
+        <button class="bono-shout-btn" onclick="shoutBono()">BONO!</button>
       </div>
+      <div id="playerHand" class="hand-scroll"></div>
     </div>
+  </div>
 
-    <!-- +4 BLUFF CHALLENGE MODAL (ORIGINAL MATTEL RULE) -->
-    <div id="challengePlusFourModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-      <div class="bg-slate-900 border-2 border-rose-500 rounded-3xl p-5 w-full max-w-xs text-center space-y-3 shadow-2xl">
-        <div class="text-3xl">⚡+4</div>
-        <h3 class="font-black text-base text-white">Wild Draw Four Played!</h3>
-        <p id="challengePromptText" class="text-xs text-slate-300">
-          Do you think the opponent bluffed (had a matching color card)?
-        </p>
-        <div class="grid grid-cols-2 gap-2 pt-2">
-          <button onclick="resolvePlusFourChoice(false)" class="py-3 rounded-xl bg-slate-700 text-white font-extrabold text-xs">
-            Accept (+4 Cards)
-          </button>
-          <button onclick="resolvePlusFourChoice(true)" class="py-3 rounded-xl bg-rose-600 text-white font-black text-xs">
-            🚨 Challenge Bluff!
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <!-- ROUND RESULT & MATTEL POINT TALLY MODAL -->
-    <div id="roundResultModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-      <div class="bg-gradient-to-b from-emerald-950 to-slate-950 border-2 border-amber-400 rounded-3xl p-5 w-full max-w-xs text-center space-y-3.5 shadow-2xl">
-        <div id="resultTrophyIcon" class="text-4xl">🏆</div>
-        <h3 id="resultHeadline" class="text-xl font-black text-amber-400">YOU WON!</h3>
-        <p id="resultSubtext" class="text-xs text-emerald-200">You cleared all your cards first!</p>
-
-        <div class="bg-black/45 rounded-2xl p-3 border border-white/10 space-y-1.5 text-xs">
-          <div class="flex justify-between">
-            <span class="text-slate-300">Table Coins Won:</span>
-            <strong id="resultCoinsWon" class="text-amber-300">+2,000 🪙</strong>
-          </div>
-          <div class="flex justify-between">
-            <span class="text-slate-300">Opponent Cards Points:</span>
-            <strong id="resultCardPoints" class="text-emerald-300">+85 pts</strong>
-          </div>
-        </div>
-
-        <button onclick="returnToLobbyFromResult()"
-          class="w-full py-3 rounded-2xl bg-amber-400 text-emerald-950 font-black text-xs shadow-lg">
-          Back to Lobby
-        </button>
+  <!-- WILD COLOR MODAL -->
+  <div id="colorModal" class="modal-backdrop">
+    <div class="modal-box">
+      <h3 style="color:var(--gold);margin-bottom:6px;">Choose Next Color</h3>
+      <div class="color-choices">
+        <button class="color-btn c-red" onclick="selectWildColor('red')">RED</button>
+        <button class="color-btn c-blue" onclick="selectWildColor('blue')">BLUE</button>
+        <button class="color-btn c-green" onclick="selectWildColor('green')">GREEN</button>
+        <button class="color-btn c-yellow" style="color:#1c1300;" onclick="selectWildColor('yellow')">YELLOW</button>
       </div>
     </div>
   </div>
 
-  <!-- ==================== 5. SECRET OWNER / ADMIN PANEL MODAL ==================== -->
-  <div id="adminOwnerModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-slate-900 border-2 border-amber-400 rounded-3xl p-5 w-full max-w-sm space-y-4 shadow-2xl my-auto">
-      <div class="flex items-center justify-between">
-        <div>
-          <span class="text-[10px] font-black uppercase tracking-wider text-amber-400">👑 OWNER CONTROL STUDIO</span>
-          <h3 class="font-black text-base text-white">Facebook Auth & Admin Coins</h3>
-        </div>
-        <button onclick="closeAdminSetupModal()" class="px-2.5 py-1 rounded-lg bg-white/10 text-xs font-bold text-white">✕</button>
-      </div>
-
-      <!-- PIN Gate inside Admin Modal -->
-      <div id="adminPinGate" class="space-y-2.5">
-        <p class="text-xs text-slate-300">Enter Owner PIN to unlock Coin Gift & Facebook App Setup:</p>
-        <input id="ownerPinField" type="password" inputmode="numeric" maxlength="6" placeholder="Owner PIN (7860)"
-          class="w-full text-center tracking-widest font-black text-base bg-black/50 border border-white/20 rounded-xl py-2.5 text-amber-300 outline-none" />
-        <button onclick="unlockOwnerControls()" class="w-full py-2.5 rounded-xl bg-amber-400 text-emerald-950 font-black text-xs">
-          Unlock Owner Studio
-        </button>
-      </div>
-
-      <!-- Unlocked Controls -->
-      <div id="adminUnlockedBody" class="hidden space-y-4">
-        <!-- A. Admin Send / Gift Coins to Any User -->
-        <div class="bg-emerald-950/80 border border-emerald-500/30 rounded-2xl p-3 space-y-2.5">
-          <div class="text-xs font-black text-amber-300">🪙 Gift / Add Coins to Any Player</div>
-          <input id="giftTargetIdInput" type="text" placeholder="Target Player ID (e.g. BONO-4821) or blank for Self"
-            class="w-full bg-black/40 border border-white/15 rounded-xl px-3 py-2 text-xs font-bold text-white outline-none" />
-          <div class="grid grid-cols-3 gap-1.5">
-            <button onclick="adminGiftCoins(10000)" class="py-2 rounded-xl bg-amber-400/20 border border-amber-400/40 text-amber-300 text-[11px] font-black">+10,000</button>
-            <button onclick="adminGiftCoins(50000)" class="py-2 rounded-xl bg-amber-400/20 border border-amber-400/40 text-amber-300 text-[11px] font-black">+50,000</button>
-            <button onclick="adminGiftCoins(100000)" class="py-2 rounded-xl bg-amber-400 text-emerald-950 text-[11px] font-black">+100,000</button>
-          </div>
-          <div class="flex gap-2">
-            <input id="customGiftCoinsInput" type="number" placeholder="Custom amount..."
-              class="flex-1 bg-black/40 border border-white/15 rounded-xl px-3 py-2 text-xs font-bold text-white outline-none" />
-            <button onclick="adminGiftCustomCoins()" class="px-3.5 py-2 rounded-xl bg-emerald-500 text-emerald-950 font-black text-xs">Send</button>
-          </div>
-        </div>
-
-        <!-- B. Real Facebook Login Setup (Firebase Config Paste) -->
-        <div class="bg-blue-950/60 border border-blue-400/30 rounded-2xl p-3 space-y-2">
-          <div class="text-xs font-black text-blue-300">📘 Real Facebook Login Config</div>
-          <p class="text-[10px] text-slate-300 leading-relaxed">
-            Paste your Firebase Web Config JSON (from Firebase Console → Project Settings) with Facebook Auth enabled:
-          </p>
-          <textarea id="firebaseConfigJsonInput" rows="3" placeholder='{"apiKey":"...","authDomain":"...","databaseURL":"...","projectId":"...","appId":"..."}'
-            class="w-full bg-black/50 border border-white/15 rounded-xl p-2 text-[10px] font-mono text-emerald-200 outline-none"></textarea>
-          <button onclick="saveFirebaseConfig()" class="w-full py-2 rounded-xl bg-blue-600 text-white font-extrabold text-xs">
-            Save & Activate Real Facebook Login
-          </button>
-        </div>
-      </div>
+  <!-- ADMIN GIFT PANEL MODAL -->
+  <div id="adminModal" class="modal-backdrop">
+    <div class="modal-box">
+      <h3 style="color:var(--gold);margin-bottom:4px;">👑 Admin Coin Gifting</h3>
+      <p style="font-size:0.78rem;color:#a7f3d0;margin-bottom:12px;">Send free coins to your account or a friend ID</p>
+      <input id="adminPin" type="password" class="field" placeholder="Admin PIN (Default: 7860)" />
+      <input id="giftTargetId" type="text" class="field" placeholder="Player ID or Name (leave empty for self)" />
+      <input id="giftAmount" type="number" class="field" placeholder="Coins Amount (e.g. 10000)" value="10000" />
+      <button class="btn btn-green" onclick="sendAdminGift()">Send Gift Coins</button>
+      <button class="mini-btn" style="width:100%;" onclick="closeModal('adminModal')">Close</button>
     </div>
   </div>
 
-  <!-- Hidden container for remote players' WebRTC audio streams -->
-  <div id="remoteAudioContainer" class="hidden"></div>
+  <!-- MATCH RESULT MODAL -->
+  <div id="resultModal" class="modal-backdrop">
+    <div class="modal-box">
+      <h2 id="resultTitle" style="color:var(--gold);margin-bottom:8px;">You Won!</h2>
+      <p id="resultDesc" style="font-size:0.9rem;margin-bottom:16px;">+2,000 Coins added to your wallet!</p>
+      <button class="btn btn-guest" onclick="closeResultToLobby()">Back to Lobby</button>
+    </div>
+  </div>
 
-  <script>
-    // ==================== 1. AUDIO SYNTHESIZER (WEB AUDIO API) ====================
-    const AudioFX = (() => {
-      let ctx = null;
-      function ensure() {
-        if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
-        if (ctx.state === "suspended") ctx.resume();
+  <!-- FIREBASE SDKs & REAL FACEBOOK AUTH -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getAuth,
+      FacebookAuthProvider,
+      signInWithPopup,
+      signInWithRedirect,
+      getRedirectResult,
+      onAuthStateChanged,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDEEzZ2ezbEC_tLhTUFGF212Js4lCyY7kg",
+      authDomain: "bono-95bd5.firebaseapp.com",
+      projectId: "bono-95bd5",
+      storageBucket: "bono-95bd5.firebasestorage.app",
+      messagingSenderId: "702379260116",
+      appId: "1:702379260116:web:d00770201e277e5befe341"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const fbProvider = new FacebookAuthProvider();
+    fbProvider.addScope("public_profile");
+
+    const statusEl = document.getElementById("authStatus");
+
+    function applyUserProfile(user) {
+      const uidShort = user.uid.slice(0, 6).toUpperCase();
+      const storageKey = "bono_coins_" + user.uid;
+      let savedCoins = parseInt(localStorage.getItem(storageKey), 10);
+      if (isNaN(savedCoins)) {
+        savedCoins = 10000; // Welcome bonus for Facebook login
+        localStorage.setItem(storageKey, savedCoins);
       }
-      function playTone(freq, type = "sine", dur = 0.14, gainVal = 0.14) {
-        try {
-          ensure();
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = type;
-          osc.frequency.setValueAtTime(freq, ctx.currentTime);
-          gain.gain.setValueAtTime(gainVal, ctx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start();
-          osc.stop(ctx.currentTime + dur);
-        } catch (e) {}
-      }
-      return {
-        flip: () => playTone(520, "triangle", 0.08, 0.12),
-        draw: () => playTone(340, "sine", 0.11, 0.12),
-        penalty: () => { playTone(190, "sawtooth", 0.18, 0.16); setTimeout(() => playTone(150, "sawtooth", 0.22, 0.16), 110); },
-        bono: () => { playTone(660, "triangle", 0.12, 0.18); setTimeout(() => playTone(880, "triangle", 0.24, 0.2), 110); },
-        win: () => { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => playTone(f, "triangle", 0.22, 0.18), i * 110)); }
+      window.currentUser = {
+        uid: user.uid,
+        name: user.displayName || "FB Player",
+        photo: user.photoURL || "",
+        idTag: "FB-" + uidShort,
+        storageKey
       };
-    })();
-
-    // ==================== 2. PLAYER ACCOUNT, FACEBOOK AUTH & COINS ====================
-    let currentUser = JSON.parse(localStorage.getItem("bono_user") || "null");
-    let selectedBet = 1000;
-    let selectedOnlineMode = "solo";
-    let currentLang = "en";
-    let firebaseReady = false;
-    let fbDb = null;
-
-    function initFirebaseIfConfigured() {
-      const savedCfg = localStorage.getItem("bono_firebase_cfg");
-      if (!savedCfg) return;
-      try {
-        const cfg = JSON.parse(savedCfg);
-        if (cfg && cfg.apiKey && !firebase.apps.length) {
-          firebase.initializeApp(cfg);
-          firebaseReady = true;
-          if (cfg.databaseURL) fbDb = firebase.database();
-        } else if (firebase.apps.length) {
-          firebaseReady = true;
-        }
-      } catch (e) {
-        console.warn("Firebase config invalid", e);
-      }
+      window.coins = savedCoins;
+      window.enterLobby();
     }
 
-    function generateBonoId() {
-      return "BONO-" + Math.floor(1000 + Math.random() * 9000);
-    }
-
-    async function loginWithFacebook() {
-      if (!firebaseReady) {
-        alert("Real Facebook Login requires your Firebase + Facebook App config first!\n\nTap 'Owner Setup' at the bottom (PIN: 7860) to paste your Firebase config, OR enter a nickname below to play as Guest right now.");
-        return;
-      }
-      try {
-        const provider = new firebase.auth.FacebookAuthProvider();
-        const result = await firebase.auth().signInWithPopup(provider);
-        const user = result.user;
-        const uidKey = "bono_fb_claimed_" + user.uid;
-        const alreadyClaimed = localStorage.getItem(uidKey);
-
-        let existingCoins = currentUser && currentUser.uid === user.uid ? currentUser.coins : 0;
-        if (!alreadyClaimed) {
-          existingCoins = 100000; // 100,000 Coins Facebook Welcome Bonus!
-          localStorage.setItem(uidKey, "true");
+    // Handle redirect result (essential for mobile browsers & Android WebView APK)
+    getRedirectResult(auth)
+      .then((result) => {
+        if (result && result.user) {
+          applyUserProfile(result.user);
         }
+      })
+      .catch((error) => {
+        console.error("Redirect Auth Error:", error);
+        statusEl.textContent = "Login notice: " + (error.message || "Try again");
+      });
 
-        currentUser = {
-          uid: user.uid,
-          bonoId: (currentUser && currentUser.bonoId) || generateBonoId(),
-          name: user.displayName || "Facebook Player",
-          photo: user.photoURL || "",
-          provider: "facebook",
-          coins: existingCoins,
-          wins: (currentUser && currentUser.wins) || 0,
-          points: (currentUser && currentUser.points) || 0
-        };
-        saveUserAndOpenLobby();
-        if (!alreadyClaimed) {
-          alert("🎉 Welcome " + currentUser.name + "! You received +100,000 BONO Coins for signing in with Facebook!");
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        applyUserProfile(user);
+      }
+    });
+
+    window.loginWithFacebook = async function () {
+      const btn = document.getElementById("fbLoginBtn");
+      btn.disabled = true;
+      statusEl.textContent = "Connecting to Facebook...";
+      try {
+        // Try popup first; fallback to redirect on mobile/APK WebView
+        const result = await signInWithPopup(auth, fbProvider);
+        if (result && result.user) {
+          applyUserProfile(result.user);
         }
       } catch (err) {
-        alert("Facebook Sign-In Error: " + err.message);
+        if (
+          err.code === "auth/popup-blocked" ||
+          err.code === "auth/operation-not-supported-in-this-environment" ||
+          /Android|iPhone|iPad|wv/i.test(navigator.userAgent)
+        ) {
+          statusEl.textContent = "Redirecting to Facebook...";
+          await signInWithRedirect(auth, fbProvider);
+        } else {
+          statusEl.textContent = err.message || "Facebook login cancelled.";
+          btn.disabled = false;
+        }
+      }
+    };
+
+    window.firebaseLogout = async function () {
+      try {
+        await signOut(auth);
+      } catch (e) {}
+    };
+  </script>
+
+  <!-- GAME ENGINE -->
+  <script>
+    window.currentUser = null;
+    window.coins = 5000;
+    let currentBet = 500;
+    let deck = [];
+    let hands = [[], [], [], []]; // 0 = Player, 1..3 = Bots
+    let discardTop = null;
+    let activeColor = "red";
+    let turn = 0;
+    let direction = 1;
+    let pendingWildIndex = null;
+    let saidBono = false;
+    let gameActive = false;
+
+    const COLORS = ["red", "blue", "green", "yellow"];
+    const VALUES = ["0","1","2","3","4","5","6","7","8","9","Skip","Reverse","+2"];
+
+    function showScreen(id) {
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+    }
+
+    function updateCoinUI() {
+      const formatted = window.coins.toLocaleString();
+      document.getElementById("coinBalance").textContent = formatted;
+      document.getElementById("gameCoins").textContent = formatted;
+      if (window.currentUser && window.currentUser.storageKey) {
+        localStorage.setItem(window.currentUser.storageKey, window.coins);
       }
     }
 
     function loginAsGuest() {
-      const raw = document.getElementById("guestNameInput").value.trim();
-      const name = raw || "Player_" + Math.floor(100 + Math.random() * 899);
-      currentUser = {
-        uid: "guest_" + Date.now(),
-        bonoId: generateBonoId(),
-        name,
+      let guestCoins = parseInt(localStorage.getItem("bono_guest_coins"), 10);
+      if (isNaN(guestCoins)) {
+        guestCoins = 5000;
+        localStorage.setItem("bono_guest_coins", guestCoins);
+      }
+      window.currentUser = {
+        uid: "guest",
+        name: "Guest_" + Math.floor(1000 + Math.random() * 9000),
         photo: "",
-        provider: "guest",
-        coins: 2500,
-        wins: 0,
-        points: 0
+        idTag: "GUEST-786",
+        storageKey: "bono_guest_coins"
       };
-      saveUserAndOpenLobby();
+      window.coins = guestCoins;
+      enterLobby();
     }
 
-    function saveUserAndOpenLobby() {
-      localStorage.setItem("bono_user", JSON.stringify(currentUser));
-      if (fbDb && currentUser) {
-        fbDb.ref("players/" + currentUser.bonoId).set({
-          name: currentUser.name,
-          coins: currentUser.coins,
-          provider: currentUser.provider
-        }).catch(() => {});
-      }
-      renderLobby();
-      showScreen("screen-lobby");
-    }
-
-    function renderLobby() {
-      if (!currentUser) return;
-      document.getElementById("lobbyPlayerName").textContent = currentUser.name;
-      document.getElementById("lobbyPlayerId").textContent = "ID: " + currentUser.bonoId;
-      document.getElementById("lobbyCoinBalance").textContent = currentUser.coins.toLocaleString();
-      document.getElementById("statWins").textContent = currentUser.wins;
-      document.getElementById("statTotalPts").textContent = currentUser.points.toLocaleString();
-
-      const badge = document.getElementById("lobbyAuthBadge");
-      if (currentUser.provider === "facebook") {
-        badge.textContent = "FACEBOOK";
-        badge.className = "text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-[#1877F2] text-white";
+    window.enterLobby = function () {
+      document.getElementById("playerName").textContent = window.currentUser.name;
+      document.getElementById("playerIdText").textContent = "ID: " + window.currentUser.idTag;
+      const avatarEl = document.getElementById("playerAvatar");
+      if (window.currentUser.photo) {
+        avatarEl.innerHTML = `<img src="${window.currentUser.photo}" alt="Avatar">`;
       } else {
-        badge.textContent = "GUEST";
-        badge.className = "text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-slate-700 text-slate-200";
+        avatarEl.textContent = window.currentUser.name.charAt(0).toUpperCase();
       }
-
-      const av = document.getElementById("lobbyAvatarBox");
-      if (currentUser.photo) {
-        av.innerHTML = `<img src="${currentUser.photo}" class="w-full h-full object-cover" />`;
-      } else {
-        av.textContent = (currentUser.name[0] || "B").toUpperCase();
-      }
-    }
-
-    function logoutPlayer() {
-      localStorage.removeItem("bono_user");
-      currentUser = null;
-      showScreen("screen-login");
-    }
-
-    function selectBetTier(amount) {
-      selectedBet = amount;
-      [1000, 5000, 10000].forEach(b => {
-        const el = document.getElementById("bet-" + b);
-        el.className = b === amount
-          ? "bet-btn rounded-2xl p-3 border-2 border-amber-400 bg-amber-400/20 text-center transition"
-          : "bet-btn rounded-2xl p-3 border-2 border-white/10 bg-white/5 text-center transition";
-      });
-    }
-
-    function setOnlineMode(mode) {
-      selectedOnlineMode = mode;
-      document.getElementById("onlineMode-solo").className = mode === "solo"
-        ? "py-2 rounded-xl bg-amber-400 text-emerald-950 text-xs font-black transition"
-        : "py-2 rounded-xl text-emerald-100 text-xs font-bold transition";
-      document.getElementById("onlineMode-2v2").className = mode === "2v2"
-        ? "py-2 rounded-xl bg-amber-400 text-emerald-950 text-xs font-black transition"
-        : "py-2 rounded-xl text-emerald-100 text-xs font-bold transition";
-    }
-
-    function showScreen(id) {
-      ["screen-login", "screen-lobby", "screen-room-wait", "screen-game"].forEach(s => {
-        document.getElementById(s).classList.toggle("hidden", s !== id);
-      });
-    }
-
-    function toggleLang() {
-      currentLang = currentLang === "en" ? "ur" : "en";
-      const lbl = currentLang === "en" ? "اردو" : "English";
-      document.getElementById("loginLangBtn").textContent = lbl;
-      document.getElementById("lobbyLangBtn").textContent = lbl;
-    }
-
-    // ==================== 3. SECRET OWNER STUDIO (PIN 7860: COINS GIFT & FB CONFIG) ====================
-    let avatarTapCounter = 0;
-    function handleSecretAdminTap() {
-      avatarTapCounter++;
-      if (avatarTapCounter >= 5) {
-        avatarTapCounter = 0;
-        openAdminSetupModal();
-      }
-    }
-
-    function openAdminSetupModal() {
-      document.getElementById("ownerPinField").value = "";
-      document.getElementById("adminPinGate").classList.remove("hidden");
-      document.getElementById("adminUnlockedBody").classList.add("hidden");
-      document.getElementById("adminOwnerModal").classList.remove("hidden");
-    }
-
-    function closeAdminSetupModal() {
-      document.getElementById("adminOwnerModal").classList.add("hidden");
-    }
-
-    function unlockOwnerControls() {
-      if (document.getElementById("ownerPinField").value.trim() === "7860") {
-        document.getElementById("adminPinGate").classList.add("hidden");
-        document.getElementById("adminUnlockedBody").classList.remove("hidden");
-        document.getElementById("firebaseConfigJsonInput").value = localStorage.getItem("bono_firebase_cfg") || "";
-      } else {
-        alert("Incorrect Owner PIN!");
-      }
-    }
-
-    function adminGiftCoins(amount) {
-      const targetId = document.getElementById("giftTargetIdInput").value.trim().toUpperCase();
-      if (!targetId || (currentUser && targetId === currentUser.bonoId)) {
-        if (!currentUser) {
-          alert("Please sign in first to credit your own account, or enter a Player ID.");
-          return;
-        }
-        currentUser.coins += amount;
-        saveUserAndOpenLobby();
-        alert(`✅ Added +${amount.toLocaleString()} BONO Coins to ${currentUser.name} (${currentUser.bonoId})!`);
-      } else {
-        // Send via Firebase Realtime DB if connected, or active online room peer
-        if (fbDb) {
-          fbDb.ref("players/" + targetId + "/coins").transaction(c => (c || 0) + amount);
-        }
-        if (onlineState.isHost && onlineState.peerConns.length > 0) {
-          broadcastOnlineState({ type: "ADMIN_GIFT", targetId, amount });
-        }
-        alert(`✅ Sent +${amount.toLocaleString()} BONO Coins to Player ID: ${targetId}!`);
-      }
-    }
-
-    function adminGiftCustomCoins() {
-      const val = parseInt(document.getElementById("customGiftCoinsInput").value, 10);
-      if (!val || val <= 0) return alert("Enter a valid coin amount.");
-      adminGiftCoins(val);
-      document.getElementById("customGiftCoinsInput").value = "";
-    }
-
-    function saveFirebaseConfig() {
-      const txt = document.getElementById("firebaseConfigJsonInput").value.trim();
-      try {
-        const parsed = JSON.parse(txt);
-        if (!parsed.apiKey) throw new Error("Missing apiKey");
-        localStorage.setItem("bono_firebase_cfg", JSON.stringify(parsed));
-        initFirebaseIfConfigured();
-        alert("✅ Firebase & Real Facebook Login config saved!");
-      } catch (e) {
-        alert("Invalid JSON format. Please paste the exact firebaseConfig object.");
-      }
-    }
-
-    // ==================== 4. ONLINE ROOM MULTIPLAYER + LIVE GROUP VOICE CHAT ====================
-    const onlineState = {
-      active: false,
-      isHost: false,
-      roomCode: "",
-      mode: "solo",
-      bet: 1000,
-      peer: null,
-      peerConns: [],
-      hostConn: null,
-      players: [], // { seat, bonoId, name, micOn, speaking }
-      localStream: null,
-      micEnabled: false,
-      speakerMuted: false,
-      audioCtx: null
+      updateCoinUI();
+      showScreen("lobbyScreen");
     };
 
-    function createOnlineRoom() {
-      if (currentUser.coins < selectedBet) {
-        alert(`Insufficient coins! You need ${selectedBet.toLocaleString()} coins for this table.`);
+    async function logoutUser() {
+      if (window.firebaseLogout) await window.firebaseLogout();
+      window.currentUser = null;
+      const btn = document.getElementById("fbLoginBtn");
+      if (btn) btn.disabled = false;
+      document.getElementById("authStatus").textContent = "";
+      showScreen("loginScreen");
+    }
+
+    function claimDailyBonus() {
+      const today = new Date().toDateString();
+      if (localStorage.getItem("bono_daily_claim") === today) {
+        alert("Daily bonus already claimed today! Come back tomorrow.");
         return;
       }
-      const code = "BONO" + Math.floor(10 + Math.random() * 89);
-      onlineState.active = true;
-      onlineState.isHost = true;
-      onlineState.roomCode = code;
-      onlineState.mode = selectedOnlineMode;
-      onlineState.bet = selectedBet;
-      onlineState.peerConns = [];
-      onlineState.players = [{
-        seat: 0,
-        bonoId: currentUser.bonoId,
-        name: currentUser.name,
-        micOn: false,
-        speaking: false
-      }];
-
-      if (onlineState.peer) onlineState.peer.destroy();
-      onlineState.peer = new Peer("bono-room-" + code);
-
-      onlineState.peer.on("open", () => {
-        document.getElementById("displayRoomCode").textContent = code;
-        document.getElementById("waitRoomModeBadge").textContent = onlineState.mode === "2v2" ? "2v2 TEAM ROOM" : "SOLO ROOM";
-        document.getElementById("waitRoomBetInfo").textContent = `Table Bet: ${onlineState.bet.toLocaleString()} Coins`;
-        document.getElementById("hostStartOnlineBtn").classList.remove("hidden");
-        document.getElementById("guestWaitNote").classList.add("hidden");
-        renderWaitingPlayers();
-        showScreen("screen-room-wait");
-      });
-
-      onlineState.peer.on("connection", conn => {
-        conn.on("data", data => handleHostIncomingData(conn, data));
-        conn.on("close", () => {
-          onlineState.peerConns = onlineState.peerConns.filter(c => c !== conn);
-        });
-      });
-
-      onlineState.peer.on("call", call => {
-        call.answer(onlineState.localStream || createSilentStream());
-        call.on("stream", stream => attachRemoteVoiceStream(call.peer, stream));
-      });
+      localStorage.setItem("bono_daily_claim", today);
+      window.coins += 1000;
+      updateCoinUI();
+      alert("🎁 +1,000 Daily Bonus Coins added!");
     }
 
-    function joinOnlineRoom() {
-      const code = document.getElementById("joinRoomCodeInput").value.trim().toUpperCase();
-      if (!code) return alert("Please enter a valid Room Code!");
-      if (currentUser.coins < selectedBet) {
-        alert(`Insufficient coins! You need ${selectedBet.toLocaleString()} coins.`);
+    function openAdminModal() {
+      document.getElementById("adminModal").classList.add("open");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    function sendAdminGift() {
+      const pin = document.getElementById("adminPin").value.trim();
+      const amount = parseInt(document.getElementById("giftAmount").value, 10);
+      const target = document.getElementById("giftTargetId").value.trim();
+      if (pin !== "7860") {
+        alert("Invalid Admin PIN!");
         return;
       }
-
-      onlineState.active = true;
-      onlineState.isHost = false;
-      onlineState.roomCode = code;
-
-      if (onlineState.peer) onlineState.peer.destroy();
-      onlineState.peer = new Peer();
-
-      onlineState.peer.on("open", () => {
-        const conn = onlineState.peer.connect("bono-room-" + code);
-        onlineState.hostConn = conn;
-        conn.on("open", () => {
-          conn.send({
-            type: "JOIN_REQUEST",
-            bonoId: currentUser.bonoId,
-            name: currentUser.name
-          });
-          document.getElementById("displayRoomCode").textContent = code;
-          document.getElementById("hostStartOnlineBtn").classList.add("hidden");
-          document.getElementById("guestWaitNote").classList.remove("hidden");
-          showScreen("screen-room-wait");
-        });
-        conn.on("data", data => handleGuestIncomingData(data));
-      });
-
-      onlineState.peer.on("call", call => {
-        call.answer(onlineState.localStream || createSilentStream());
-        call.on("stream", stream => attachRemoteVoiceStream(call.peer, stream));
-      });
-    }
-
-    function handleHostIncomingData(conn, data) {
-      if (data.type === "JOIN_REQUEST") {
-        if (onlineState.players.length >= 4) {
-          conn.send({ type: "ROOM_FULL" });
-          return;
-        }
-        onlineState.peerConns.push(conn);
-        const seat = onlineState.players.length;
-        onlineState.players.push({
-          seat,
-          bonoId: data.bonoId,
-          name: data.name,
-          micOn: false,
-          speaking: false
-        });
-        renderWaitingPlayers();
-        broadcastOnlineState({
-          type: "ROOM_SYNC",
-          mode: onlineState.mode,
-          bet: onlineState.bet,
-          players: onlineState.players
-        });
-      } else if (data.type === "PLAY_CARD_REQ") {
-        processPlayCard(data.seat, data.cardIndex, data.chosenColor);
-      } else if (data.type === "DRAW_CARD_REQ") {
-        processDrawCard(data.seat);
-      } else if (data.type === "SHOUT_BONO_REQ") {
-        processBonoShout(data.seat);
-      } else if (data.type === "CATCH_BONO_REQ") {
-        processCatchBono(data.seat);
-      } else if (data.type === "EMOTE_REQ") {
-        showEmoteToast(data.name + ": " + data.emote);
-        broadcastOnlineState({ type: "EMOTE_EVENT", text: data.name + ": " + data.emote });
-      }
-    }
-
-    function handleGuestIncomingData(data) {
-      if (data.type === "ROOM_FULL") {
-        alert("This room already has 4 players!");
-        leaveOnlineRoom();
-      } else if (data.type === "ROOM_SYNC") {
-        onlineState.mode = data.mode;
-        onlineState.bet = data.bet;
-        onlineState.players = data.players;
-        document.getElementById("waitRoomModeBadge").textContent = data.mode === "2v2" ? "2v2 TEAM ROOM" : "SOLO ROOM";
-        document.getElementById("waitRoomBetInfo").textContent = `Table Bet: ${data.bet.toLocaleString()} Coins`;
-        renderWaitingPlayers();
-      } else if (data.type === "GAME_STATE") {
-        if (document.getElementById("screen-game").classList.contains("hidden")) {
-          currentUser.coins -= onlineState.bet;
-          localStorage.setItem("bono_user", JSON.stringify(currentUser));
-          renderLobby();
-          showScreen("screen-game");
-        }
-        game = data.state;
-        const me = onlineState.players.find(p => p.bonoId === currentUser.bonoId);
-        mySeatIndex = me ? me.seat : 0;
-        renderGameTable();
-      } else if (data.type === "EMOTE_EVENT") {
-        showEmoteToast(data.text);
-      } else if (data.type === "ADMIN_GIFT" && currentUser && data.targetId === currentUser.bonoId) {
-        currentUser.coins += data.amount;
-        saveUserAndOpenLobby();
-        alert(`🎁 Owner gifted you +${data.amount.toLocaleString()} BONO Coins!`);
-      }
-    }
-
-    function broadcastOnlineState(payload) {
-      onlineState.peerConns.forEach(c => {
-        if (c.open) c.send(payload);
-      });
-    }
-
-    function renderWaitingPlayers() {
-      const box = document.getElementById("roomPlayersList");
-      box.innerHTML = onlineState.players.map((p, idx) => `
-        <div class="flex items-center justify-between bg-white/10 rounded-2xl px-3.5 py-2.5 border border-white/10">
-          <div class="flex items-center gap-2.5">
-            <span class="w-7 h-7 rounded-full bg-amber-400 text-emerald-950 font-black text-xs flex items-center justify-center">P${idx + 1}</span>
-            <div>
-              <div class="text-xs font-extrabold text-white">${p.name} ${p.bonoId === currentUser.bonoId ? "(You)" : ""}</div>
-              <div class="text-[10px] text-emerald-300">${onlineState.mode === "2v2" ? (idx % 2 === 0 ? "Team A" : "Team B") : "Solo Contender"}</div>
-            </div>
-          </div>
-          <span class="text-xs">${p.micOn ? "🎙️ Live" : "🔇"}</span>
-        </div>
-      `).join("");
-    }
-
-    function leaveOnlineRoom() {
-      stopRoomVoice();
-      if (onlineState.peer) { onlineState.peer.destroy(); onlineState.peer = null; }
-      onlineState.active = false;
-      showScreen("screen-lobby");
-    }
-
-    function copyRoomCode() {
-      navigator.clipboard?.writeText(onlineState.roomCode);
-      alert("Room Code copied: " + onlineState.roomCode);
-    }
-
-    // Live Group Voice Chat (WebRTC Mic + Speaker)
-    function createSilentStream() {
-      const ctx = new (window.AudioContext || window.webkitAudioContext)();
-      const dest = ctx.createMediaStreamDestination();
-      return dest.stream;
-    }
-
-    async function toggleRoomMic() {
-      if (!onlineState.active) {
-        alert("Live Voice Chat activates inside an Online Room! Create or Join a Room Code to talk with friends.");
+      if (isNaN(amount) || amount <= 0) {
+        alert("Enter a valid coin amount.");
         return;
       }
-      if (!onlineState.micEnabled) {
-        try {
-          onlineState.localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
-          onlineState.micEnabled = true;
-          updateMicButtonsUI(true);
-
-          // Call all connected peers so everyone hears each other
-          if (onlineState.isHost) {
-            onlineState.peerConns.forEach(c => {
-              const call = onlineState.peer.call(c.peer, onlineState.localStream);
-              call.on("stream", s => attachRemoteVoiceStream(c.peer, s));
-            });
-          } else if (onlineState.hostConn) {
-            const call = onlineState.peer.call("bono-room-" + onlineState.roomCode, onlineState.localStream);
-            call.on("stream", s => attachRemoteVoiceStream("host", s));
-          }
-        } catch (err) {
-          alert("Microphone permission denied! Please allow Mic access in browser settings.");
-        }
-      } else {
-        stopRoomVoice();
-        updateMicButtonsUI(false);
-      }
+      window.coins += amount;
+      updateCoinUI();
+      closeModal("adminModal");
+      alert(`👑 Admin Gift Sent: +${amount.toLocaleString()} Coins${target ? " to " + target : ""}!`);
     }
 
-    function stopRoomVoice() {
-      if (onlineState.localStream) {
-        onlineState.localStream.getTracks().forEach(t => t.stop());
-        onlineState.localStream = null;
-      }
-      onlineState.micEnabled = false;
-    }
-
-    function updateMicButtonsUI(isOn) {
-      const wBtn = document.getElementById("waitMicBtn");
-      const gBtn = document.getElementById("gameMicBtn");
-      if (wBtn) {
-        wBtn.textContent = isOn ? "🎙️ Mic Live" : "🎙️ Mic Off";
-        wBtn.className = isOn ? "px-3.5 py-2 rounded-xl bg-emerald-500 text-emerald-950 text-xs font-black" : "px-3.5 py-2 rounded-xl bg-rose-600 text-white text-xs font-black";
-      }
-      if (gBtn) {
-        gBtn.textContent = isOn ? "🎙️ Live" : "🎙️ Off";
-        gBtn.className = isOn ? "px-2.5 py-1.5 rounded-xl bg-emerald-500 text-emerald-950 text-[11px] font-black" : "px-2.5 py-1.5 rounded-xl bg-slate-800 border border-white/15 text-[11px] font-extrabold text-white";
-      }
-      const wStatus = document.getElementById("waitVoiceStatus");
-      if (wStatus) wStatus.textContent = isOn ? "🔴 You are speaking live to the room" : "Tap Mic to talk with friends";
-    }
-
-    function attachRemoteVoiceStream(peerId, stream) {
-      const container = document.getElementById("remoteAudioContainer");
-      let el = document.getElementById("audio-" + peerId);
-      if (!el) {
-        el = document.createElement("audio");
-        el.id = "audio-" + peerId;
-        el.autoplay = true;
-        el.playsInline = true;
-        container.appendChild(el);
-      }
-      el.srcObject = stream;
-      el.muted = onlineState.speakerMuted;
-      el.play().catch(() => {});
-    }
-
-    function toggleSpeakerMute() {
-      onlineState.speakerMuted = !onlineState.speakerMuted;
-      document.querySelectorAll("#remoteAudioContainer audio").forEach(a => { a.muted = onlineState.speakerMuted; });
-      const btn = document.getElementById("gameSpeakerBtn");
-      btn.textContent = onlineState.speakerMuted ? "🔇" : "🔊";
-      btn.className = onlineState.speakerMuted
-        ? "px-2.5 py-1.5 rounded-xl bg-rose-600 text-[11px] font-extrabold text-white"
-        : "px-2.5 py-1.5 rounded-xl bg-emerald-700 text-[11px] font-extrabold text-white";
-    }
-
-    // ==================== 5. COMPLETE ORIGINAL UNO / BONO ENGINE (SOLO & 2v2) ====================
-    const COLORS = ["red", "blue", "green", "yellow"];
-    let mySeatIndex = 0;
-    let turnCountdownTimer = null;
-    let botActionTimeout = null;
-    let pendingWildCardIdx = -1;
-    let pendingPlusFourVictim = -1;
-    let pendingPlusFourAttacker = -1;
-    let pendingPlusFourHadMatch = false;
-
-    let game = null;
-
-    function buildOfficialDeck() {
-      const deck = [];
-      COLORS.forEach(color => {
-        deck.push({ color, value: "0", type: "number", pts: 0 });
-        for (let n = 1; n <= 9; n++) {
-          deck.push({ color, value: String(n), type: "number", pts: n });
-          deck.push({ color, value: String(n), type: "number", pts: n });
-        }
-        ["skip", "reverse", "draw2"].forEach(act => {
-          deck.push({ color, value: act, type: "action", pts: 20 });
-          deck.push({ color, value: act, type: "action", pts: 20 });
+    // DECK & MATCH LOGIC
+    function buildDeck() {
+      const d = [];
+      COLORS.forEach(c => {
+        VALUES.forEach(v => {
+          d.push({ color: c, value: v });
+          if (v !== "0") d.push({ color: c, value: v });
         });
       });
       for (let i = 0; i < 4; i++) {
-        deck.push({ color: "wild", value: "wild", type: "wild", pts: 50 });
-        deck.push({ color: "wild", value: "wild4", type: "wild", pts: 50 });
+        d.push({ color: "wild", value: "Wild" });
+        d.push({ color: "wild", value: "+4" });
       }
-      for (let i = deck.length - 1; i > 0; i--) {
+      for (let i = d.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
-        [deck[i], deck[j]] = [deck[j], deck[i]];
+        [d[i], d[j]] = [d[j], d[i]];
       }
-      return deck;
+      return d;
     }
 
-    function startOfflineMatch(mode, count) {
-      if (currentUser.coins < selectedBet) {
-        alert(`You need ${selectedBet.toLocaleString()} coins to enter this table!`);
+    function drawFromDeck() {
+      if (deck.length === 0) deck = buildDeck();
+      return deck.pop();
+    }
+
+    function startMatch(entryFee, arenaName) {
+      if (window.coins < entryFee) {
+        alert("Not enough coins! Claim Daily Bonus or use Admin Gift Panel.");
         return;
       }
-      currentUser.coins -= selectedBet;
-      localStorage.setItem("bono_user", JSON.stringify(currentUser));
-      renderLobby();
+      window.coins -= entryFee;
+      updateCoinUI();
+      currentBet = entryFee;
+      document.getElementById("arenaTitle").textContent = arenaName;
+      document.getElementById("potDisplay").textContent = `🏆 Pot: ${(entryFee * 4).toLocaleString()} Coins`;
 
-      onlineState.active = false;
-      mySeatIndex = 0;
-      const botNames = ["Zainab", "Hamza", "Ayesha"];
-      const players = [{
-        seat: 0,
-        name: currentUser.name,
-        isBot: false,
-        team: 0,
-        hand: [],
-        saidBono: false
-      }];
-      for (let i = 1; i < count; i++) {
-        players.push({
-          seat: i,
-          name: botNames[i - 1],
-          isBot: true,
-          team: mode === "2v2" ? (i % 2) : i,
-          hand: [],
-          saidBono: false
-        });
+      deck = buildDeck();
+      hands = [[], [], [], []];
+      for (let i = 0; i < 7; i++) {
+        for (let p = 0; p < 4; p++) {
+          hands[p].push(drawFromDeck());
+        }
       }
-      initializeMatchState(mode, selectedBet, players);
-      showScreen("screen-game");
+      do {
+        discardTop = drawFromDeck();
+      } while (discardTop.color === "wild");
+
+      activeColor = discardTop.color;
+      turn = 0;
+      direction = 1;
+      saidBono = false;
+      gameActive = true;
+
+      showScreen("gameScreen");
+      renderTable();
     }
 
-    function hostStartOnlineGame() {
-      if (onlineState.players.length < 2) {
-        alert("At least 2 players must join the room before starting!");
-        return;
-      }
-      currentUser.coins -= onlineState.bet;
-      localStorage.setItem("bono_user", JSON.stringify(currentUser));
-      renderLobby();
-
-      mySeatIndex = 0;
-      const players = onlineState.players.map((p, idx) => ({
-        seat: idx,
-        bonoId: p.bonoId,
-        name: p.name,
-        isBot: false,
-        team: onlineState.mode === "2v2" ? (idx % 2) : idx,
-        hand: [],
-        saidBono: false
-      }));
-      initializeMatchState(onlineState.mode, onlineState.bet, players);
-      showScreen("screen-game");
-      syncGameIfOnlineHost();
+    function canPlay(card) {
+      return card.color === "wild" || card.color === activeColor || card.value === discardTop.value;
     }
 
-    function initializeMatchState(mode, bet, players) {
-      const deck = buildOfficialDeck();
-      players.forEach(p => {
-        p.hand = deck.splice(0, 7);
+    function renderTable() {
+      const pile = document.getElementById("discardPile");
+      pile.className = "uno-card c-" + (discardTop.color === "wild" ? activeColor : discardTop.color);
+      pile.innerHTML = `<span class="corner">${discardTop.value}</span>${discardTop.value}`;
+
+      const badge = document.getElementById("activeColorBadge");
+      badge.textContent = "Active Color: " + activeColor.toUpperCase();
+
+      for (let b = 1; b <= 3; b++) {
+        const box = document.getElementById("opp" + b);
+        box.classList.toggle("active-turn", turn === b);
+        box.querySelector(".opp-cards").textContent = "🃏 " + hands[b].length;
+      }
+
+      document.getElementById("turnText").textContent =
+        turn === 0 ? "Your Turn! Play a matching card" : `Opponent ${turn} is thinking...`;
+
+      const handEl = document.getElementById("playerHand");
+      handEl.innerHTML = "";
+      hands[0].forEach((card, idx) => {
+        const div = document.createElement("div");
+        div.className = "uno-card c-" + card.color;
+        div.innerHTML = `<span class="corner">${card.value}</span>${card.value}`;
+        div.onclick = () => playPlayerCard(idx);
+        handEl.appendChild(div);
       });
-      let firstCard = deck.pop();
-      while (firstCard.color === "wild") {
-        deck.unshift(firstCard);
-        firstCard = deck.pop();
-      }
-      game = {
-        mode,
-        bet,
-        pot: bet * players.length,
-        deck,
-        discard: [firstCard],
-        activeColor: firstCard.color,
-        players,
-        turn: 0,
-        direction: 1, // 1 = clockwise, -1 = counter-clockwise
-        turnSeconds: 15,
-        finished: false,
-        toast: "Match started! Match color or symbol."
-      };
-      renderGameTable();
-      startTurnCycle();
     }
 
-    function syncGameIfOnlineHost() {
-      if (onlineState.active && onlineState.isHost) {
-        broadcastOnlineState({ type: "GAME_STATE", state: game });
-      }
-    }
-
-    function getTopDiscard() {
-      return game.discard[game.discard.length - 1];
-    }
-
-    function isCardPlayable(card, hand) {
-      const top = getTopDiscard();
-      if (card.color === "wild") return true;
-      if (card.color === game.activeColor) return true;
-      if (card.value === top.value) return true;
-      return false;
-    }
-
-    function refillDeckIfNeeded() {
-      if (game.deck.length === 0 && game.discard.length > 1) {
-        const top = game.discard.pop();
-        game.deck = game.discard.splice(0);
-        for (let i = game.deck.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [game.deck[i], game.deck[j]] = [game.deck[j], game.deck[i]];
-        }
-        game.discard = [top];
-      }
-    }
-
-    function drawCardsForSeat(seat, num) {
-      for (let i = 0; i < num; i++) {
-        refillDeckIfNeeded();
-        if (game.deck.length > 0) {
-          game.players[seat].hand.push(game.deck.pop());
-        }
-      }
-      if (game.players[seat].hand.length > 1) {
-        game.players[seat].saidBono = false;
-      }
-    }
-
-    function nextSeatIndex(steps = 1) {
-      const n = game.players.length;
-      return (game.turn + steps * game.direction + n * 10) % n;
-    }
-
-    function startTurnCycle() {
-      clearInterval(turnCountdownTimer);
-      clearTimeout(botActionTimeout);
-      if (!game || game.finished) return;
-
-      game.turnSeconds = 15;
-      renderGameTable();
-      syncGameIfOnlineHost();
-
-      if (!onlineState.active || onlineState.isHost) {
-        turnCountdownTimer = setInterval(() => {
-          game.turnSeconds--;
-          document.getElementById("turnTimerBadge").textContent = game.turnSeconds + "s";
-          if (game.turnSeconds <= 0) {
-            clearInterval(turnCountdownTimer);
-            // Auto-draw on timeout (Mattel anti-stall protection)
-            processDrawCard(game.turn);
-          }
-        }, 1000);
-
-        const activePlayer = game.players[game.turn];
-        if (activePlayer.isBot) {
-          botActionTimeout = setTimeout(() => executeBotTurn(activePlayer.seat), 1100);
-        }
-      }
-    }
-
-    function executeBotTurn(seat) {
-      if (!game || game.finished || game.turn !== seat) return;
-      const bot = game.players[seat];
-      const playableIdx = bot.hand.findIndex(c => isCardPlayable(c, bot.hand));
-      if (playableIdx !== -1) {
-        const card = bot.hand[playableIdx];
-        let chosenColor = card.color;
-        if (card.color === "wild") {
-          const counts = { red: 0, blue: 0, green: 0, yellow: 0 };
-          bot.hand.forEach(c => { if (counts[c.color] !== undefined) counts[c.color]++; });
-          chosenColor = Object.keys(counts).sort((a, b) => counts[b] - counts[a])[0];
-        }
-        // Bot calls BONO 70% of the time when dropping to 1 card
-        if (bot.hand.length === 2 && Math.random() < 0.7) {
-          bot.saidBono = true;
-        }
-        processPlayCard(seat, playableIdx, chosenColor);
+    function shoutBono() {
+      if (hands[0].length <= 2) {
+        saidBono = true;
+        document.getElementById("turnText").textContent = "🔥 BONO Called! Safe!";
       } else {
-        processDrawCard(seat);
+        document.getElementById("turnText").textContent = "Call BONO when you have 1 or 2 cards!";
       }
     }
 
-    function humanClickCard(idx) {
-      if (!game || game.finished || game.turn !== mySeatIndex) return;
-      const card = game.players[mySeatIndex].hand[idx];
-      if (!isCardPlayable(card, game.players[mySeatIndex].hand)) {
-        AudioFX.penalty();
-        game.toast = "Card doesn't match color or symbol!";
-        renderGameTable();
+    function playPlayerCard(idx) {
+      if (!gameActive || turn !== 0) return;
+      const card = hands[0][idx];
+      if (!canPlay(card)) {
+        document.getElementById("turnText").textContent = "Card doesn't match color or number!";
         return;
       }
+
+      hands[0].splice(idx, 1);
+      discardTop = card;
+
+      if (hands[0].length === 1 && !saidBono) {
+        // Penalty if player forgot BONO
+        hands[0].push(drawFromDeck(), drawFromDeck());
+        alert("Forgot to press BONO! +2 Penalty Cards!");
+      }
+      if (hands[0].length > 1) saidBono = false;
+
+      if (hands[0].length === 0) {
+        endMatch(true);
+        return;
+      }
+
       if (card.color === "wild") {
-        pendingWildCardIdx = idx;
-        document.getElementById("wildColorModal").classList.remove("hidden");
-        return;
-      }
-      if (onlineState.active && !onlineState.isHost) {
-        onlineState.hostConn.send({ type: "PLAY_CARD_REQ", seat: mySeatIndex, cardIndex: idx, chosenColor: card.color });
-      } else {
-        processPlayCard(mySeatIndex, idx, card.color);
-      }
-    }
-
-    function confirmWildColor(color) {
-      document.getElementById("wildColorModal").classList.add("hidden");
-      if (pendingWildCardIdx < 0) return;
-      const idx = pendingWildCardIdx;
-      pendingWildCardIdx = -1;
-      if (onlineState.active && !onlineState.isHost) {
-        onlineState.hostConn.send({ type: "PLAY_CARD_REQ", seat: mySeatIndex, cardIndex: idx, chosenColor: color });
-      } else {
-        processPlayCard(mySeatIndex, idx, color);
-      }
-    }
-
-    function humanDrawCard() {
-      if (!game || game.finished || game.turn !== mySeatIndex) return;
-      if (onlineState.active && !onlineState.isHost) {
-        onlineState.hostConn.send({ type: "DRAW_CARD_REQ", seat: mySeatIndex });
-      } else {
-        processDrawCard(mySeatIndex);
-      }
-    }
-
-    function processDrawCard(seat) {
-      if (!game || game.finished || game.turn !== seat) return;
-      clearInterval(turnCountdownTimer);
-      AudioFX.draw();
-      drawCardsForSeat(seat, 1);
-      const drawn = game.players[seat].hand[game.players[seat].hand.length - 1];
-      game.toast = `${game.players[seat].name} drew a card.`;
-      // If drawn card is immediately playable and player is bot, or pass turn cleanly
-      game.turn = nextSeatIndex(1);
-      startTurnCycle();
-    }
-
-    function processPlayCard(seat, cardIndex, chosenColor) {
-      if (!game || game.finished || game.turn !== seat) return;
-      clearInterval(turnCountdownTimer);
-
-      const player = game.players[seat];
-      const hadMatchingColorBeforeWild4 = player.hand.some(c => c.color === game.activeColor);
-      const [played] = player.hand.splice(cardIndex, 1);
-      game.discard.push(played);
-      game.activeColor = played.color === "wild" ? chosenColor : played.color;
-      AudioFX.flip();
-
-      // Check Win Condition (Solo or 2v2 Team Victory)
-      if (player.hand.length === 0) {
-        concludeRound(seat);
+        pendingWildIndex = card.value;
+        document.getElementById("colorModal").classList.add("open");
+        renderTable();
         return;
       }
 
-      if (player.hand.length === 1 && player.saidBono) {
-        AudioFX.bono();
-        game.toast = `🔥 ${player.name} shouted BONO!`;
-      } else {
-        game.toast = `${player.name} played ${formatCardLabel(played)}.`;
-      }
+      activeColor = card.color;
+      applyCardEffectAndAdvance(card.value);
+    }
 
-      let step = 1;
-      if (played.value === "reverse") {
-        if (game.players.length === 2) {
-          step = 2; // In 2-player UNO, Reverse acts like Skip
-        } else {
-          game.direction *= -1;
-        }
-        game.toast = `🔄 ${player.name} reversed direction!`;
-      } else if (played.value === "skip") {
-        step = 2;
-        game.toast = `🚫 ${game.players[nextSeatIndex(1)].name}'s turn skipped!`;
-      } else if (played.value === "draw2") {
-        const victim = nextSeatIndex(1);
-        drawCardsForSeat(victim, 2);
-        step = 2;
-        AudioFX.penalty();
-        triggerTableShake();
-        game.toast = `💥 ${game.players[victim].name} draws +2 cards!`;
-      } else if (played.value === "wild4") {
-        const victim = nextSeatIndex(1);
-        AudioFX.penalty();
-        triggerTableShake();
-        if (victim === mySeatIndex && !game.players[victim].isBot) {
-          // Show Mattel +4 Bluff Challenge modal to human victim!
-          pendingPlusFourAttacker = seat;
-          pendingPlusFourVictim = victim;
-          pendingPlusFourHadMatch = hadMatchingColorBeforeWild4;
-          document.getElementById("challengePromptText").textContent =
-            `${player.name} played Wild +4! Challenge if they bluffed (had ${game.activeColor} or previous color)?`;
-          document.getElementById("challengePlusFourModal").classList.remove("hidden");
-          renderGameTable();
+    function selectWildColor(color) {
+      activeColor = color;
+      closeModal("colorModal");
+      const val = pendingWildIndex;
+      pendingWildIndex = null;
+      applyCardEffectAndAdvance(val);
+    }
+
+    function playerDrawCard() {
+      if (!gameActive || turn !== 0) return;
+      hands[0].push(drawFromDeck());
+      saidBono = false;
+      advanceTurn(1);
+    }
+
+    function nextPlayerIndex(step = 1) {
+      return (turn + direction * step + 40) % 4;
+    }
+
+    function applyCardEffectAndAdvance(val) {
+      if (val === "Reverse") {
+        direction *= -1;
+        advanceTurn(1);
+      } else if (val === "Skip") {
+        advanceTurn(2);
+      } else if (val === "+2") {
+        const target = nextPlayerIndex(1);
+        hands[target].push(drawFromDeck(), drawFromDeck());
+        advanceTurn(2);
+      } else if (val === "+4") {
+        const target = nextPlayerIndex(1);
+        hands[target].push(drawFromDeck(), drawFromDeck(), drawFromDeck(), drawFromDeck());
+        advanceTurn(2);
+      } else {
+        advanceTurn(1);
+      }
+    }
+
+    function advanceTurn(steps) {
+      turn = nextPlayerIndex(steps);
+      renderTable();
+      if (gameActive && turn !== 0) {
+        setTimeout(botPlay, 850);
+      }
+    }
+
+    function botPlay() {
+      if (!gameActive || turn === 0) return;
+      const hand = hands[turn];
+      const playableIdx = hand.findIndex(c => canPlay(c));
+      if (playableIdx !== -1) {
+        const card = hand.splice(playableIdx, 1)[0];
+        discardTop = card;
+        if (hand.length === 0) {
+          endMatch(false);
           return;
+        }
+        if (card.color === "wild") {
+          activeColor = COLORS[Math.floor(Math.random() * COLORS.length)];
         } else {
-          drawCardsForSeat(victim, 4);
-          step = 2;
-          game.toast = `⚡ ${game.players[victim].name} draws +4 cards!`;
+          activeColor = card.color;
         }
-      }
-
-      game.turn = nextSeatIndex(step);
-      startTurnCycle();
-    }
-
-    function resolvePlusFourChoice(didChallenge) {
-      document.getElementById("challengePlusFourModal").classList.add("hidden");
-      const attacker = game.players[pendingPlusFourAttacker];
-      const victim = game.players[pendingPlusFourVictim];
-
-      if (!didChallenge) {
-        drawCardsForSeat(pendingPlusFourVictim, 4);
-        game.toast = `${victim.name} accepted +4 cards.`;
-        game.turn = nextSeatIndex(2);
+        applyCardEffectAndAdvance(card.value);
       } else {
-        if (pendingPlusFourHadMatch) {
-          // Bluff caught! Attacker draws 4 cards instead, victim plays!
-          drawCardsForSeat(pendingPlusFourAttacker, 4);
-          game.toast = `🚨 BLUFF CAUGHT! ${attacker.name} draws 4 penalty cards!`;
-          game.turn = pendingPlusFourVictim;
-        } else {
-          // Honest +4! Challenger takes 6 cards!
-          drawCardsForSeat(pendingPlusFourVictim, 6);
-          game.toast = `❌ Honest +4! ${victim.name} takes 6 penalty cards!`;
-          game.turn = nextSeatIndex(2);
-        }
+        hand.push(drawFromDeck());
+        advanceTurn(1);
       }
-      startTurnCycle();
     }
 
-    function pressBonoShout() {
-      if (!game || game.finished) return;
-      if (onlineState.active && !onlineState.isHost) {
-        onlineState.hostConn.send({ type: "SHOUT_BONO_REQ", seat: mySeatIndex });
+    function endMatch(playerWon) {
+      gameActive = false;
+      const prize = currentBet * 4;
+      if (playerWon) {
+        window.coins += prize;
+        updateCoinUI();
+        document.getElementById("resultTitle").textContent = "🏆 You Won!";
+        document.getElementById("resultDesc").textContent = `+${prize.toLocaleString()} Coins added to your wallet!`;
       } else {
-        processBonoShout(mySeatIndex);
+        document.getElementById("resultTitle").textContent = "Match Over";
+        document.getElementById("resultDesc").textContent = `Opponent ${turn} finished first! Try again.`;
       }
+      document.getElementById("resultModal").classList.add("open");
     }
 
-    function processBonoShout(seat) {
-      const p = game.players[seat];
-      if (p.hand.length <= 2) {
-        p.saidBono = true;
-        AudioFX.bono();
-        game.toast = `🔥 ${p.name} called BONO!`;
-        renderGameTable();
-        syncGameIfOnlineHost();
-      }
+    function closeResultToLobby() {
+      closeModal("resultModal");
+      showScreen("lobbyScreen");
     }
 
-    function pressCatchBono() {
-      if (!game || game.finished) return;
-      if (onlineState.active && !onlineState.isHost) {
-        onlineState.hostConn.send({ type: "CATCH_BONO_REQ", seat: mySeatIndex });
-      } else {
-        processCatchBono(mySeatIndex);
-      }
+    function leaveGame() {
+      gameActive = false;
+      showScreen("lobbyScreen");
     }
-
-    function processCatchBono(catcherSeat) {
-      const target = game.players.find(p => p.seat !== catcherSeat && p.hand.length === 1 && !p.saidBono);
-      if (target) {
-        drawCardsForSeat(target.seat, 2);
-        AudioFX.penalty();
-        game.toast = `🚨 ${game.players[catcherSeat].name} caught ${target.name}! +2 Penalty Cards!`;
-        renderGameTable();
-        syncGameIfOnlineHost();
-      }
-    }
-
-    function concludeRound(winnerSeat) {
-      clearInterval(turnCountdownTimer);
-      clearTimeout(botActionTimeout);
-      game.finished = true;
-
-      const winner = game.players[winnerSeat];
-      const iWon = game.mode === "2v2"
-        ? (winner.team === game.players[mySeatIndex].team)
-        : (winnerSeat === mySeatIndex);
-
-      let cardPoints = 0;
-      game.players.forEach(p => {
-        if (game.mode === "2v2" ? p.team !== winner.team : p.seat !== winnerSeat) {
-          p.hand.forEach(c => { cardPoints += c.pts; });
-        }
-      });
-
-      const coinsWon = iWon ? (game.mode === "2v2" ? game.bet * 2 : game.pot) : 0;
-      if (iWon) {
-        AudioFX.win();
-        currentUser.coins += coinsWon;
-        currentUser.wins += 1;
-        currentUser.points += cardPoints;
-        localStorage.setItem("bono_user", JSON.stringify(currentUser));
-        renderLobby();
-      } else {
-        AudioFX.penalty();
-      }
-
-      document.getElementById("resultTrophyIcon").textContent = iWon ? "🏆" : "💔";
-      document.getElementById("resultHeadline").textContent = iWon
-        ? (game.mode === "2v2" ? "TEAM VICTORY!" : "YOU WON!")
-        : `${winner.name.toUpperCase()} WON!`;
-      document.getElementById("resultSubtext").textContent = iWon
-        ? "All cards cleared first! Winning pot credited."
-        : "Better luck in the next round!";
-      document.getElementById("resultCoinsWon").textContent = iWon ? `+${coinsWon.toLocaleString()} 🪙` : "0 🪙";
-      document.getElementById("resultCardPoints").textContent = iWon ? `+${cardPoints} pts` : "0 pts";
-      document.getElementById("roundResultModal").classList.remove("hidden");
-      syncGameIfOnlineHost();
-    }
-
-    function returnToLobbyFromResult() {
-      document.getElementById("roundResultModal").classList.add("hidden");
-      if (onlineState.active) {
-        showScreen("screen-room-wait");
-      } else {
-        showScreen("screen-lobby");
-      }
-    }
-
-    function confirmExitGame() {
-      clearInterval(turnCountdownTimer);
-      clearTimeout(botActionTimeout);
-      if (onlineState.active) leaveOnlineRoom();
-      else showScreen("screen-lobby");
-    }
-
-    function triggerTableShake() {
-      const el = document.getElementById("centerTableArena");
-      el.classList.remove("shake-fx");
-      void el.offsetWidth;
-      el.classList.add("shake-fx");
-    }
-
-    function sendQuickEmote(emoji) {
-      const txt = `${currentUser.name}: ${emoji}`;
-      showEmoteToast(txt);
-      if (onlineState.active) {
-        if (onlineState.isHost) broadcastOnlineState({ type: "EMOTE_EVENT", text: txt });
-        else onlineState.hostConn?.send({ type: "EMOTE_REQ", name: currentUser.name, emote: emoji });
-      }
-    }
-
-    function showEmoteToast(txt) {
-      const el = document.getElementById("emoteDisplayBanner");
-      el.textContent = txt;
-      setTimeout(() => { if (el.textContent === txt) el.textContent = ""; }, 2600);
-    }
-
-    // ==================== 6. UI RENDERING HELPERS ====================
-    function formatCardSymbol(val) {
-      if (val === "skip") return "🚫";
-      if (val === "reverse") return "🔄";
-      if (val === "draw2") return "+2";
-      if (val === "wild") return "🌈";
-      if (val === "wild4") return "+4";
-      return val;
-    }
-
-    function formatCardLabel(card) {
-      const sym = formatCardSymbol(card.value);
-      return card.color === "wild" ? sym : `${card.color.toUpperCase()} ${sym}`;
-    }
-
-    function renderGameTable() {
-      if (!game) return;
-      document.getElementById("gamePotDisplay").textContent = `Pot: ${game.pot.toLocaleString()}`;
-      document.getElementById("turnDirectionIcon").textContent = game.direction === 1 ? "↻" : "↺";
-      document.getElementById("turnTimerBadge").textContent = game.turnSeconds + "s";
-      document.getElementById("tableToastMsg").textContent = game.toast;
-
-      const activePlayer = game.players[game.turn];
-      document.getElementById("turnIndicatorText").textContent =
-        activePlayer.seat === mySeatIndex ? "YOUR TURN!" : `${activePlayer.name}'s Turn`;
-
-      const colorMap = { red: "bg-red-600", blue: "bg-blue-600", green: "bg-emerald-600", yellow: "bg-amber-400 text-slate-950" };
-      const cPill = document.getElementById("activeColorPill");
-      cPill.textContent = game.activeColor.toUpperCase();
-      cPill.className = `px-3 py-0.5 rounded-full uppercase text-white shadow ${colorMap[game.activeColor] || "bg-slate-700"}`;
-
-      // Render Top Discard Card
-      const top = getTopDiscard();
-      const dEl = document.getElementById("discardPileCard");
-      dEl.className = `w-20 h-28 rounded-2xl card-${top.color} border-2 border-white flex flex-col items-center justify-center font-black shadow-2xl`;
-      dEl.innerHTML = `<span class="text-3xl drop-shadow">${formatCardSymbol(top.value)}</span>`;
-
-      // Render Opponents
-      const opps = game.players.filter(p => p.seat !== mySeatIndex);
-      const oppBox = document.getElementById("opponentsArea");
-      oppBox.innerHTML = opps.map(p => {
-        const isTurn = game.turn === p.seat;
-        const isPartner = game.mode === "2v2" && p.team === game.players[mySeatIndex].team;
-        return `
-          <div class="rounded-2xl p-2 text-center border-2 transition ${isTurn ? "border-amber-400 bg-amber-400/15" : "border-white/10 bg-black/40"}">
-            <div class="text-[11px] font-extrabold text-white truncate">${p.name}</div>
-            <div class="text-[9px] font-bold ${isPartner ? "text-indigo-300" : "text-emerald-300"}">
-              ${isPartner ? "🤝 PARTNER" : (game.mode === "2v2" ? "RIVAL" : "PLAYER")}
-            </div>
-            <div class="mt-1 inline-flex items-center gap-1 bg-slate-900 px-2 py-0.5 rounded-full text-[11px] font-black text-amber-300">
-              🃏 ${p.hand.length} ${p.hand.length === 1 ? "🔥" : ""}
-            </div>
-          </div>
-        `;
-      }).join("");
-
-      // 2v2 Partner Card Vision Strip
-      const pStrip = document.getElementById("partnerVisionStrip");
-      if (game.mode === "2v2") {
-        const partner = game.players.find(p => p.seat !== mySeatIndex && p.team === game.players[mySeatIndex].team);
-        if (partner) {
-          pStrip.classList.remove("hidden");
-          document.getElementById("partnerCardsRow").innerHTML = partner.hand.map(c => `
-            <span class="px-2 py-0.5 rounded-lg card-${c.color} text-[10px] font-black border border-white/50 shrink-0">
-              ${formatCardSymbol(c.value)}
-            </span>
-          `).join("");
-        }
-      } else {
-        pStrip.classList.add("hidden");
-      }
-
-      // Catch Button Visibility if any opponent has 1 card without calling BONO
-      const uncaughtOpponent = game.players.some(p => p.seat !== mySeatIndex && p.hand.length === 1 && !p.saidBono);
-      document.getElementById("btnCatchBono").classList.toggle("hidden", !uncaughtOpponent);
-
-      // Render My Hand
-      const me = game.players[mySeatIndex];
-      document.getElementById("myHandLabel").textContent = `Your Cards (${me.hand.length})`;
-      const teamBadge = document.getElementById("myTeamBadge");
-      if (game.mode === "2v2") {
-        teamBadge.classList.remove("hidden");
-        teamBadge.textContent = me.team === 0 ? "TEAM A" : "TEAM B";
-      } else {
-        teamBadge.classList.add("hidden");
-      }
-
-      const handBox = document.getElementById("playerHandContainer");
-      const isMyTurn = game.turn === mySeatIndex;
-      handBox.innerHTML = me.hand.map((card, idx) => {
-        const canPlay = isMyTurn && isCardPlayable(card, me.hand);
-        return `
-          <button onclick="humanClickCard(${idx})"
-            class="bono-card ${canPlay ? "playable ring-2 ring-amber-300" : "opacity-85"} w-14 h-22 h-20 rounded-xl card-${card.color} border-2 border-white/90 flex flex-col items-center justify-between p-1.5 shrink-0 font-black">
-            <span class="text-[10px] self-start leading-none">${formatCardSymbol(card.value)}</span>
-            <span class="text-xl leading-none drop-shadow">${formatCardSymbol(card.value)}</span>
-            <span class="text-[8px] tracking-tighter opacity-80">BONO</span>
-          </button>
-        `;
-      }).join("");
-    }
-
-    // ==================== BOOTSTRAP ====================
-    window.addEventListener("DOMContentLoaded", () => {
-      initFirebaseIfConfigured();
-      if (currentUser) {
-        renderLobby();
-        showScreen("screen-lobby");
-      } else {
-        showScreen("screen-login");
-      }
-    });
   </script>
 </body>
 </html>
