@@ -577,18 +577,19 @@
     </div>
   </div>
 
-  <!-- FIREBASE SDKs & DIRECT POPUP FACEBOOK AUTH (NO STUCK REDIRECT) -->
+  <!-- DIRECT FACEBOOK OAUTH + FIREBASE CREDENTIAL SYNC (WORKS IN APK WEBVIEW & CHROME) -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
       getAuth,
       FacebookAuthProvider,
-      signInWithPopup,
+      signInWithCredential,
       onAuthStateChanged,
-      signOut,
-      browserLocalPersistence,
-      setPersistence
+      signOut
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+    const META_APP_ID = "1717650946532847";
+    const REDIRECT_URI = "https://wajid231412.github.io/BONO/";
 
     const firebaseConfig = {
       apiKey: "AIzaSyDEEzZ2ezbEC_tLhTUFGF212Js4lCyY7kg",
@@ -601,73 +602,125 @@
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
-    setPersistence(auth, browserLocalPersistence).catch(() => {});
-
-    const fbProvider = new FacebookAuthProvider();
-    fbProvider.addScope("public_profile");
-    fbProvider.setCustomParameters({ display: "popup" });
-
     const statusEl = document.getElementById("authStatus");
 
-    function applyUserProfile(user) {
-      const uidShort = user.uid.slice(0, 6).toUpperCase();
-      const storageKey = "bono_coins_" + user.uid;
+    function loadSavedProfile(uid, name, photo, prefix = "FB") {
+      const uidShort = String(uid).slice(0, 6).toUpperCase();
+      const storageKey = "bono_coins_" + uid;
       let savedCoins = parseInt(localStorage.getItem(storageKey), 10);
       if (isNaN(savedCoins)) {
         savedCoins = 10000;
         localStorage.setItem(storageKey, savedCoins);
       }
       window.currentUser = {
-        uid: user.uid,
-        name: user.displayName || "FB Player",
-        photo: user.photoURL || "",
-        idTag: "FB-" + uidShort,
+        uid: String(uid),
+        name: name || "FB Player",
+        photo: photo || "",
+        idTag: prefix + "-" + uidShort,
         storageKey
       };
       window.coins = savedCoins;
+      localStorage.setItem("bono_fb_session", JSON.stringify({
+        uid: window.currentUser.uid,
+        name: window.currentUser.name,
+        photo: window.currentUser.photo,
+        idTag: window.currentUser.idTag
+      }));
       statusEl.textContent = "";
       window.enterLobby();
     }
 
-    onAuthStateChanged(auth, (user) => {
-      if (user) {
-        applyUserProfile(user);
-      }
-    });
-
-    // Direct user-gesture signInWithPopup prevents Chrome third-party redirect hangs
-    window.loginWithFacebook = async function () {
+    // 1. Direct Same-Window Facebook OAuth Redirect (bypasses popup/iframe blocks in Android APK)
+    window.loginWithFacebook = function () {
       const btn = document.getElementById("fbLoginBtn");
       btn.disabled = true;
-      statusEl.textContent = "Opening Facebook Login...";
+      statusEl.textContent = "Connecting to Facebook...";
 
-      // Safety unlock if popup is closed silently on mobile
-      const safetyTimer = setTimeout(() => {
-        btn.disabled = false;
-      }, 12000);
+      const stateToken = "bono_" + Math.random().toString(36).slice(2);
+      sessionStorage.setItem("bono_fb_state", stateToken);
 
-      try {
-        const result = await signInWithPopup(auth, fbProvider);
-        clearTimeout(safetyTimer);
-        if (result && result.user) {
-          applyUserProfile(result.user);
-        }
-      } catch (err) {
-        clearTimeout(safetyTimer);
-        btn.disabled = false;
-        if (err.code === "auth/popup-blocked") {
-          statusEl.textContent = "Popup blocked! Please allow popups in Chrome settings or tap again.";
-        } else if (err.code === "auth/popup-closed-by-user" || err.code === "auth/cancelled-popup-request") {
-          statusEl.textContent = "Login window closed. Tap Continue with Facebook to retry.";
-        } else if (err.code === "auth/unauthorized-domain") {
-          statusEl.textContent = "Domain not authorized in Firebase: " + window.location.hostname;
-        } else {
-          statusEl.textContent = "Facebook error (" + (err.code || "auth") + "): " + (err.message || "Try again");
-        }
-      }
+      const oauthUrl =
+        "https://www.facebook.com/v20.0/dialog/oauth" +
+        "?client_id=" + encodeURIComponent(META_APP_ID) +
+        "&redirect_uri=" + encodeURIComponent(REDIRECT_URI) +
+        "&response_type=token" +
+        "&scope=" + encodeURIComponent("public_profile") +
+        "&state=" + encodeURIComponent(stateToken);
+
+      window.location.href = oauthUrl;
     };
 
+    // 2. Process returned Facebook access_token in URL hash (#access_token=...)
+    async function handleFacebookCallback() {
+      const hash = window.location.hash ? window.location.hash.substring(1) : "";
+      const search = window.location.search ? window.location.search.substring(1) : "";
+      const params = new URLSearchParams(hash || search);
+
+      const errorReason = params.get("error_description") || params.get("error");
+      if (errorReason) {
+        statusEl.textContent = "Facebook: " + decodeURIComponent(errorReason.replace(/\+/g, " "));
+        history.replaceState(null, "", window.location.pathname);
+        return true;
+      }
+
+      const accessToken = params.get("access_token");
+      if (!accessToken) return false;
+
+      statusEl.textContent = "Loading Facebook profile...";
+      history.replaceState(null, "", window.location.pathname);
+
+      try {
+        // Fetch real Facebook profile directly from Graph API
+        const graphRes = await fetch(
+          "https://graph.facebook.com/me?fields=id,name,picture.type(large)&access_token=" +
+          encodeURIComponent(accessToken)
+        );
+        const fbData = await graphRes.json();
+
+        // Also sync with Firebase Auth in background
+        try {
+          const credential = FacebookAuthProvider.credential(accessToken);
+          await signInWithCredential(auth, credential);
+        } catch (fbAuthErr) {
+          console.warn("Firebase credential sync notice:", fbAuthErr);
+        }
+
+        if (fbData && fbData.id) {
+          const picUrl = fbData.picture && fbData.picture.data ? fbData.picture.data.url : "";
+          loadSavedProfile(fbData.id, fbData.name, picUrl, "FB");
+          return true;
+        }
+      } catch (e) {
+        statusEl.textContent = "Could not load Facebook profile. Please try again.";
+      }
+      return true;
+    }
+
+    // Boot check: callback token -> existing Firebase user -> saved local session
+    (async function initAuth() {
+      const handled = await handleFacebookCallback();
+      if (handled) return;
+
+      const savedSession = localStorage.getItem("bono_fb_session");
+      if (savedSession) {
+        try {
+          const parsed = JSON.parse(savedSession);
+          if (parsed && parsed.uid) {
+            loadSavedProfile(parsed.uid, parsed.name, parsed.photo, "FB");
+            return;
+          }
+        } catch (e) {}
+      }
+
+      onAuthStateChanged(auth, (user) => {
+        if (user && !window.currentUser) {
+          loadSavedProfile(user.uid, user.displayName, user.photoURL, "FB");
+        }
+      });
+    })();
+
     window.firebaseLogout = async function () {
+      localStorage.removeItem("bono_fb_session");
       try {
         await signOut(auth);
       } catch (e) {}
