@@ -119,6 +119,7 @@
       color: #fde68a;
       min-height: 20px;
       margin-top: 6px;
+      line-height: 1.4;
     }
 
     /* TOP BAR */
@@ -271,7 +272,7 @@
       align-items: center;
       justify-content: center;
       gap: 12px;
-      my: auto;
+      margin: auto 0;
     }
 
     .pot-banner {
@@ -576,17 +577,17 @@
     </div>
   </div>
 
-  <!-- FIREBASE SDKs & REAL FACEBOOK AUTH -->
+  <!-- FIREBASE SDKs & DIRECT POPUP FACEBOOK AUTH (NO STUCK REDIRECT) -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
       getAuth,
       FacebookAuthProvider,
       signInWithPopup,
-      signInWithRedirect,
-      getRedirectResult,
       onAuthStateChanged,
-      signOut
+      signOut,
+      browserLocalPersistence,
+      setPersistence
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
     const firebaseConfig = {
@@ -600,8 +601,11 @@
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
+    setPersistence(auth, browserLocalPersistence).catch(() => {});
+
     const fbProvider = new FacebookAuthProvider();
     fbProvider.addScope("public_profile");
+    fbProvider.setCustomParameters({ display: "popup" });
 
     const statusEl = document.getElementById("authStatus");
 
@@ -610,7 +614,7 @@
       const storageKey = "bono_coins_" + user.uid;
       let savedCoins = parseInt(localStorage.getItem(storageKey), 10);
       if (isNaN(savedCoins)) {
-        savedCoins = 10000; // Welcome bonus for Facebook login
+        savedCoins = 10000;
         localStorage.setItem(storageKey, savedCoins);
       }
       window.currentUser = {
@@ -621,20 +625,9 @@
         storageKey
       };
       window.coins = savedCoins;
+      statusEl.textContent = "";
       window.enterLobby();
     }
-
-    // Handle redirect result (essential for mobile browsers & Android WebView APK)
-    getRedirectResult(auth)
-      .then((result) => {
-        if (result && result.user) {
-          applyUserProfile(result.user);
-        }
-      })
-      .catch((error) => {
-        console.error("Redirect Auth Error:", error);
-        statusEl.textContent = "Login notice: " + (error.message || "Try again");
-      });
 
     onAuthStateChanged(auth, (user) => {
       if (user) {
@@ -642,27 +635,34 @@
       }
     });
 
+    // Direct user-gesture signInWithPopup prevents Chrome third-party redirect hangs
     window.loginWithFacebook = async function () {
       const btn = document.getElementById("fbLoginBtn");
       btn.disabled = true;
-      statusEl.textContent = "Connecting to Facebook...";
+      statusEl.textContent = "Opening Facebook Login...";
+
+      // Safety unlock if popup is closed silently on mobile
+      const safetyTimer = setTimeout(() => {
+        btn.disabled = false;
+      }, 12000);
+
       try {
-        // Try popup first; fallback to redirect on mobile/APK WebView
         const result = await signInWithPopup(auth, fbProvider);
+        clearTimeout(safetyTimer);
         if (result && result.user) {
           applyUserProfile(result.user);
         }
       } catch (err) {
-        if (
-          err.code === "auth/popup-blocked" ||
-          err.code === "auth/operation-not-supported-in-this-environment" ||
-          /Android|iPhone|iPad|wv/i.test(navigator.userAgent)
-        ) {
-          statusEl.textContent = "Redirecting to Facebook...";
-          await signInWithRedirect(auth, fbProvider);
+        clearTimeout(safetyTimer);
+        btn.disabled = false;
+        if (err.code === "auth/popup-blocked") {
+          statusEl.textContent = "Popup blocked! Please allow popups in Chrome settings or tap again.";
+        } else if (err.code === "auth/popup-closed-by-user" || err.code === "auth/cancelled-popup-request") {
+          statusEl.textContent = "Login window closed. Tap Continue with Facebook to retry.";
+        } else if (err.code === "auth/unauthorized-domain") {
+          statusEl.textContent = "Domain not authorized in Firebase: " + window.location.hostname;
         } else {
-          statusEl.textContent = err.message || "Facebook login cancelled.";
-          btn.disabled = false;
+          statusEl.textContent = "Facebook error (" + (err.code || "auth") + "): " + (err.message || "Try again");
         }
       }
     };
@@ -680,7 +680,7 @@
     window.coins = 5000;
     let currentBet = 500;
     let deck = [];
-    let hands = [[], [], [], []]; // 0 = Player, 1..3 = Bots
+    let hands = [[], [], [], []];
     let discardTop = null;
     let activeColor = "red";
     let turn = 0;
@@ -893,7 +893,6 @@
       discardTop = card;
 
       if (hands[0].length === 1 && !saidBono) {
-        // Penalty if player forgot BONO
         hands[0].push(drawFromDeck(), drawFromDeck());
         alert("Forgot to press BONO! +2 Penalty Cards!");
       }
