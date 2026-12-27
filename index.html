@@ -8,10 +8,7 @@
   <style>
     :root {
       --bg-void: #030914;
-      --arena-rim: #1e293b;
       --felt-core: #14532d;
-      --felt-mid: #0a2e1f;
-      --felt-outer: #04130d;
       --gold: #fbbf24;
       --gold-hi: #fef08a;
       --gold-lo: #b45309;
@@ -32,7 +29,6 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    /* PREVENT PULL-TO-REFRESH / SLIDE RELOAD IN CHROME & APK WEBVIEW */
     html, body {
       width: 100%;
       height: 100%;
@@ -74,7 +70,6 @@
       }
     }
 
-    /* Studio Arena Outer Gold Bezel */
     #appStage::before {
       content: "";
       position: absolute;
@@ -288,6 +283,22 @@
       cursor: pointer;
     }
 
+    .bgm-pill {
+      background: linear-gradient(180deg, rgba(251,191,36,0.32), rgba(180,83,9,0.25));
+      border: 1.5px solid var(--gold);
+      color: var(--gold-hi);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .bgm-pill.bgm-off {
+      opacity: 0.55;
+      border-color: #94a3b8;
+      color: #cbd5e1;
+    }
+
     .lobby-center {
       display: grid;
       grid-template-columns: 1.35fr 1fr;
@@ -499,7 +510,6 @@
         radial-gradient(ellipse 68% 58% at 50% 47%, #155e43 0%, #093022 55%, #03110c 100%);
     }
 
-    /* Stadium Table Felt Oval */
     #gameScreen::after {
       content: "";
       position: absolute;
@@ -585,7 +595,6 @@
       flex: 1;
     }
 
-    /* Glowing Mattel-Style Center Ring */
     .center-ring {
       position: relative;
       width: 300px;
@@ -620,6 +629,31 @@
       box-shadow: 0 4px 10px rgba(0,0,0,0.6);
     }
 
+    /* ================= CALLOUT POPUP BANNER (+2, +4, BONO!) ================= */
+    #calloutToast {
+      position: fixed;
+      top: 42%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.5);
+      font-family: 'Fredoka One', cursive;
+      font-size: 2.6rem;
+      letter-spacing: 2px;
+      color: #fff;
+      text-shadow: 0 4px 0 #7f1d1d, 0 10px 25px rgba(0,0,0,0.85);
+      background: linear-gradient(180deg, #ef4444, #991b1b);
+      border: 3.5px solid var(--gold-hi);
+      padding: 8px 28px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 80;
+      transition: transform 0.22s cubic-bezier(0.2, 1.4, 0.4, 1), opacity 0.22s ease;
+    }
+    #calloutToast.show {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
     /* ================= AUTHENTIC MATTEL UNO STUDIO CARDS ================= */
     .studio-card {
       width: 70px;
@@ -640,7 +674,6 @@
       overflow: hidden;
     }
 
-    /* Glossy top-left sheen */
     .studio-card::before {
       content: "";
       position: absolute;
@@ -654,7 +687,6 @@
       z-index: 3;
     }
 
-    /* Classic tilted white inner oval */
     .studio-card::after {
       content: "";
       position: absolute;
@@ -769,7 +801,6 @@
     }
     .my-hand-fan .studio-card:first-child { margin-left: 0; }
 
-    /* SUGGESTED / PLAYABLE CARDS AUTO-LIFTED & GLOWING */
     .my-hand-fan .studio-card.suggested-up {
       transform: translateY(-18px) scale(1.04);
       border-color: var(--gold-hi);
@@ -778,8 +809,6 @@
         0 14px 24px rgba(0, 0, 0, 0.75);
       z-index: 10;
     }
-
-    .my-hand-fan .studio-card.suggested-up::marker { content: ""; }
 
     .suggest-tag {
       position: absolute;
@@ -798,7 +827,6 @@
       letter-spacing: 0.5px;
     }
 
-    /* Non-matching cards slightly dimmed when it's your turn */
     .my-hand-fan .studio-card.dimmed-card {
       filter: brightness(0.68);
       transform: translateY(2px);
@@ -881,6 +909,9 @@
 
 <div id="appStage">
 
+  <!-- CALLOUT BANNER -->
+  <div id="calloutToast">BONO!</div>
+
   <!-- ================= 1. LOGIN SCREEN ================= -->
   <div id="loginScreen" class="screen active">
     <div class="brand-hero">
@@ -920,6 +951,7 @@
       </div>
 
       <div class="hud-actions">
+        <button id="lobbyBgmBtn" class="bgm-pill" onclick="toggleStudioMusic()">🎵 Music ON</button>
         <button class="icon-pill" onclick="claimDailyBonus()">🎁 Daily +1K</button>
         <button class="icon-pill" onclick="openModal('adminModal')">👑 Admin Gift</button>
         <div class="coin-box">🪙 <span id="coinBalance">5,000</span></div>
@@ -988,6 +1020,7 @@
       <div class="voice-bar">
         <button id="waitMicBtn" class="mic-btn" onclick="toggleVoiceMic()">🎙️ Mic OFF</button>
         <button id="waitSpkBtn" class="spk-btn" onclick="toggleSpeaker()">🔊 Audio ON</button>
+        <button id="waitBgmBtn" class="bgm-pill" onclick="toggleStudioMusic()">🎵</button>
       </div>
 
       <div class="coin-box">🏆 Pot: <span id="roomPotText">4,000</span></div>
@@ -1015,6 +1048,7 @@
         <button class="icon-pill" onclick="exitArena()">← Lobby</button>
         <button id="arenaMicBtn" class="mic-btn" onclick="toggleVoiceMic()">🎙️ Mic OFF</button>
         <button id="arenaSpkBtn" class="spk-btn" onclick="toggleSpeaker()">🔊</button>
+        <button id="arenaBgmBtn" class="bgm-pill" onclick="toggleStudioMusic()">🎵</button>
       </div>
 
       <div id="podTop" class="opp-pod">
@@ -1115,7 +1149,7 @@
 
 </div>
 
-<!-- BLOCK PULL-TO-REFRESH TOUCH GESTURE ON MOBILE / APK -->
+<!-- BLOCK PULL-TO-REFRESH TOUCH GESTURE -->
 <script>
   document.addEventListener("touchmove", function (e) {
     if (!e.target.closest(".my-hand-fan")) {
@@ -1124,7 +1158,204 @@
   }, { passive: false });
 </script>
 
-<!-- FIREBASE AUTH + REALTIME MULTIPLAYER ROOMS + WEBRTC VOICE CHAT + SOUND ENGINE -->
+<!-- STUDIO SOUND, VOICE ANNOUNCER & BACKGROUND MUSIC ENGINE -->
+<script>
+  (function initStudioAudioEngine() {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let ctx = null;
+    let bgmEnabled = true;
+    let bgmInterval = null;
+    let bgmStep = 0;
+
+    function ensureCtx() {
+      if (!ctx && AudioCtx) ctx = new AudioCtx();
+      if (ctx && ctx.state === "suspended") ctx.resume().catch(() => {});
+      return ctx;
+    }
+
+    // Visual Callout Toast + Spoken Voice Announcer ("BONO!", "Draw Two!", "Draw Four!", "Skip!", "Reverse!")
+    window.announceCallout = function (labelText, speechPhrase) {
+      const toast = document.getElementById("calloutToast");
+      if (toast) {
+        toast.textContent = labelText;
+        toast.classList.add("show");
+        clearTimeout(toast._t);
+        toast._t = setTimeout(() => toast.classList.remove("show"), 1150);
+      }
+      try {
+        if ("speechSynthesis" in window && speechPhrase) {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(speechPhrase);
+          utter.rate = 1.12;
+          utter.pitch = 1.25;
+          utter.volume = 1.0;
+          window.speechSynthesis.speak(utter);
+        }
+      } catch (e) {}
+    };
+
+    // Rich Web Audio Studio Sound Effects
+    window.playSfx = function (type) {
+      const ac = ensureCtx();
+      if (!ac) return;
+      const now = ac.currentTime;
+
+      const osc = ac.createOscillator();
+      const gain = ac.createGain();
+      osc.connect(gain);
+      gain.connect(ac.destination);
+
+      if (type === "card") {
+        // Crisp card snap/flick
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(680, now);
+        osc.frequency.exponentialRampToValueAtTime(190, now + 0.085);
+        gain.gain.setValueAtTime(0.28, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+        osc.start(now);
+        osc.stop(now + 0.095);
+      } else if (type === "draw") {
+        // Card slide draw sound
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(280, now);
+        osc.frequency.exponentialRampToValueAtTime(520, now + 0.11);
+        gain.gain.setValueAtTime(0.24, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+        osc.start(now);
+        osc.stop(now + 0.13);
+      } else if (type === "bono") {
+        // Energetic two-tone studio horn + voice "BONO!"
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(587.33, now);
+        osc.frequency.setValueAtTime(880, now + 0.13);
+        gain.gain.setValueAtTime(0.26, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+        osc.start(now);
+        osc.stop(now + 0.44);
+        window.announceCallout("🔥 BONO!", "Bono!");
+      } else if (type === "draw2") {
+        // Double punch impact + voice "Draw Two!"
+        osc.type = "square";
+        osc.frequency.setValueAtTime(320, now);
+        osc.frequency.setValueAtTime(440, now + 0.11);
+        gain.gain.setValueAtTime(0.24, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+        osc.start(now);
+        osc.stop(now + 0.34);
+        window.announceCallout("⚡ +2 CARDS!", "Draw Two!");
+      } else if (type === "draw4") {
+        // Heavy dramatic 4-step alarm + voice "Draw Four!"
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(260, now);
+        osc.frequency.setValueAtTime(330, now + 0.09);
+        osc.frequency.setValueAtTime(415, now + 0.18);
+        osc.frequency.setValueAtTime(523, now + 0.27);
+        gain.gain.setValueAtTime(0.28, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
+        osc.start(now);
+        osc.stop(now + 0.52);
+        window.announceCallout("💥 WILD +4!", "Draw Four!");
+      } else if (type === "skip") {
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(740, now);
+        osc.frequency.exponentialRampToValueAtTime(240, now + 0.22);
+        gain.gain.setValueAtTime(0.25, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+        osc.start(now);
+        osc.stop(now + 0.25);
+        window.announceCallout("⊘ SKIP!", "Skip!");
+      } else if (type === "reverse") {
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(400, now);
+        osc.frequency.exponentialRampToValueAtTime(760, now + 0.12);
+        osc.frequency.exponentialRampToValueAtTime(380, now + 0.25);
+        gain.gain.setValueAtTime(0.24, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+        osc.start(now);
+        osc.stop(now + 0.28);
+        window.announceCallout("⇄ REVERSE!", "Reverse!");
+      } else if (type === "win") {
+        // Royal victory fanfare
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((freq, idx) => {
+          const o = ac.createOscillator();
+          const g = ac.createGain();
+          o.type = "triangle";
+          o.frequency.setValueAtTime(freq, now + idx * 0.11);
+          g.gain.setValueAtTime(0.24, now + idx * 0.11);
+          g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.11 + 0.35);
+          o.connect(g);
+          g.connect(ac.destination);
+          o.start(now + idx * 0.11);
+          o.stop(now + idx * 0.11 + 0.36);
+        });
+        window.announceCallout("🏆 CHAMPION!", "Champion!");
+      }
+    };
+
+    // Upbeat Studio Lounge Background Music Loop
+    const melodyNotes = [
+      261.63, 329.63, 392.00, 329.63,
+      293.66, 349.23, 440.00, 349.23,
+      246.94, 293.66, 392.00, 293.66,
+      261.63, 329.63, 392.00, 523.25
+    ];
+
+    function startBgmLoop() {
+      if (bgmInterval) return;
+      bgmInterval = setInterval(() => {
+        if (!bgmEnabled) return;
+        const ac = ensureCtx();
+        if (!ac || ac.state !== "running") return;
+        const now = ac.currentTime;
+        const freq = melodyNotes[bgmStep % melodyNotes.length];
+        bgmStep++;
+
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.045, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+        osc.connect(gain);
+        gain.connect(ac.destination);
+        osc.start(now);
+        osc.stop(now + 0.34);
+      }, 380);
+    }
+
+    function updateBgmButtons() {
+      ["lobbyBgmBtn", "waitBgmBtn", "arenaBgmBtn"].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.toggle("bgm-off", !bgmEnabled);
+        if (id === "lobbyBgmBtn") {
+          el.textContent = bgmEnabled ? "🎵 Music ON" : "🔇 Music OFF";
+        } else {
+          el.textContent = bgmEnabled ? "🎵" : "🔇";
+        }
+      });
+    }
+
+    window.toggleStudioMusic = function () {
+      bgmEnabled = !bgmEnabled;
+      if (bgmEnabled) {
+        ensureCtx();
+        startBgmLoop();
+      }
+      updateBgmButtons();
+    };
+
+    // Unlock audio on first user tap anywhere
+    document.addEventListener("pointerdown", function unlockAudioOnce() {
+      ensureCtx();
+      startBgmLoop();
+      document.removeEventListener("pointerdown", unlockAudioOnce);
+    }, { once: true });
+  })();
+</script>
+
+<!-- FIREBASE AUTH + REALTIME MULTIPLAYER ROOMS + WEBRTC VOICE CHAT -->
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
   import {
@@ -1164,45 +1395,6 @@
   const auth = getAuth(app);
   const db = getDatabase(app);
   const statusEl = document.getElementById("authStatus");
-
-  const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-  window.playSfx = function (type) {
-    try {
-      if (audioCtx.state === "suspended") audioCtx.resume();
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      const now = audioCtx.currentTime;
-      if (type === "card") {
-        osc.type = "triangle";
-        osc.frequency.setValueAtTime(540, now);
-        osc.frequency.exponentialRampToValueAtTime(190, now + 0.08);
-        gain.gain.setValueAtTime(0.18, now);
-        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
-        osc.start(now);
-        osc.stop(now + 0.09);
-      } else if (type === "bono") {
-        osc.type = "sawtooth";
-        osc.frequency.setValueAtTime(587, now);
-        osc.frequency.setValueAtTime(880, now + 0.12);
-        gain.gain.setValueAtTime(0.2, now);
-        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
-        osc.start(now);
-        osc.stop(now + 0.36);
-      } else if (type === "win") {
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(523, now);
-        osc.frequency.setValueAtTime(659, now + 0.12);
-        osc.frequency.setValueAtTime(784, now + 0.24);
-        osc.frequency.setValueAtTime(1046, now + 0.36);
-        gain.gain.setValueAtTime(0.22, now);
-        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.6);
-        osc.start(now);
-        osc.stop(now + 0.62);
-      }
-    } catch (e) {}
-  };
 
   function loadSavedProfile(uid, name, photo, prefix = "FB") {
     const uidShort = String(uid).slice(0, 6).toUpperCase();
@@ -1739,7 +1931,7 @@
   };
 </script>
 
-<!-- STUDIO GAME ENGINE WITH AUTO-LIFTED SUGGESTED CARDS -->
+<!-- STUDIO GAME ENGINE -->
 <script>
   window.currentUser = null;
   window.coins = 5000;
@@ -1754,6 +1946,7 @@
   let pendingWildVal = null;
   let saidBono = false;
   let gameActive = false;
+  let lastAnnouncedCardSig = "";
 
   const COLORS = ["red", "blue", "green", "yellow"];
   const VALUES = ["0","1","2","3","4","5","6","7","8","9","Skip","Reverse","+2"];
@@ -1763,6 +1956,20 @@
     if (val === "Reverse") return "⇄";
     if (val === "Wild") return "★";
     return val;
+  }
+
+  function triggerCardActionSound(cardVal) {
+    if (cardVal === "+4") {
+      window.playSfx("draw4");
+    } else if (cardVal === "+2") {
+      window.playSfx("draw2");
+    } else if (cardVal === "Skip") {
+      window.playSfx("skip");
+    } else if (cardVal === "Reverse") {
+      window.playSfx("reverse");
+    } else {
+      window.playSfx("card");
+    }
   }
 
   window.showScreen = function (id) {
@@ -1906,7 +2113,9 @@
     direction = 1;
     saidBono = false;
     gameActive = true;
+    lastAnnouncedCardSig = `${discardTop.color}_${discardTop.value}_${turn}`;
 
+    window.playSfx("card");
     showScreen("gameScreen");
     renderStudioArena(0, true);
   }
@@ -1923,6 +2132,12 @@
     turn = data.turn || 0;
     direction = data.direction || 1;
     gameActive = (data.status === "playing");
+
+    const newSig = `${discardTop.color}_${discardTop.value}_${turn}_${deck.length}`;
+    if (newSig !== lastAnnouncedCardSig) {
+      lastAnnouncedCardSig = newSig;
+      triggerCardActionSound(discardTop.value);
+    }
 
     if (!document.getElementById("gameScreen").classList.contains("active")) {
       showScreen("gameScreen");
@@ -1979,7 +2194,6 @@
       <span class="val-br">${sym}</span>
     `;
 
-    // AUTO-SORT SUGGESTED / MATCHING CARDS TO THE FRONT & LIFT THEM UP ON YOUR TURN
     const myCards = hands[mySeat] || [];
     const isMyTurn = (gameActive && turn === mySeat);
 
@@ -2041,13 +2255,14 @@
   }
 
   function shoutBono() {
+    // Always plays BONO horn + voice callout when pressed!
+    window.playSfx("bono");
     const mySeat = window.mpState.isMultiplayer ? window.mpState.mySeat : 0;
     if ((hands[mySeat] || []).length <= 2) {
       saidBono = true;
-      window.playSfx("bono");
       document.getElementById("turnBanner").textContent = "🔥 BONO CALLED!";
     } else {
-      document.getElementById("turnBanner").textContent = "Press BONO at 1-2 cards!";
+      document.getElementById("turnBanner").textContent = "🔥 BONO! (Safe when at 1-2 cards)";
     }
   }
 
@@ -2062,13 +2277,14 @@
       return;
     }
 
-    window.playSfx("card");
     myHand.splice(idx, 1);
     discardTop = card;
+    triggerCardActionSound(card.value);
 
     if (myHand.length === 1 && !saidBono) {
       myHand.push(drawOne(), drawOne());
-      alert("Forgot to shout BONO! +2 Penalty Cards!");
+      window.playSfx("draw2");
+      alert("Forgot to press BONO! +2 Penalty Cards!");
     }
     if (myHand.length > 1) saidBono = false;
 
@@ -2099,7 +2315,7 @@
   function onDrawClicked() {
     const mySeat = window.mpState.isMultiplayer ? window.mpState.mySeat : 0;
     if (!gameActive || turn !== mySeat) return;
-    window.playSfx("card");
+    window.playSfx("draw");
     hands[mySeat].push(drawOne());
     saidBono = false;
     concludeTurnState(mySeat, "DRAW", -1);
@@ -2168,7 +2384,10 @@
     if (idx !== -1) {
       const card = hand.splice(idx, 1)[0];
       discardTop = card;
-      window.playSfx("card");
+      triggerCardActionSound(card.value);
+      if (hand.length === 1) {
+        window.playSfx("bono");
+      }
       if (hand.length === 0) {
         concludeTurnState(botSeat, card.value, botSeat);
         return;
@@ -2178,6 +2397,7 @@
         : card.color;
       concludeTurnState(botSeat, card.value, -1);
     } else {
+      window.playSfx("draw");
       hand.push(drawOne());
       concludeTurnState(botSeat, "DRAW", -1);
     }
