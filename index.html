@@ -222,7 +222,8 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      z-index: 5;
+      z-index: 20;
+      position: relative;
     }
 
     .user-chip {
@@ -404,45 +405,54 @@
       cursor: pointer;
     }
 
-    /* ================= VOICE MIC CONTROLS ================= */
+    /* ================= VOICE MIC CONTROLS (HIGH Z-INDEX + INSTANT FEEDBACK) ================= */
     .voice-bar {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 7px;
+      position: relative;
+      z-index: 999;
     }
 
     .mic-btn {
-      background: rgba(239, 68, 68, 0.25);
-      border: 1.5px solid #f87171;
-      color: #fecaca;
-      padding: 6px 12px;
+      background: linear-gradient(180deg, rgba(239, 68, 68, 0.45), rgba(153, 27, 27, 0.55));
+      border: 2px solid #f87171;
+      color: #fff;
+      padding: 7px 14px;
       border-radius: 999px;
-      font-size: 0.76rem;
+      font-size: 0.78rem;
       font-weight: 800;
       cursor: pointer;
       display: flex;
       align-items: center;
       gap: 5px;
-      transition: all 0.2s ease;
+      position: relative;
+      z-index: 999;
+      pointer-events: auto;
+      transition: all 0.18s ease;
     }
+    .mic-btn:active { transform: scale(0.94); }
 
     .mic-btn.mic-on {
       background: linear-gradient(180deg, #22c55e, #15803d);
       border-color: #bbf7d0;
       color: #fff;
-      box-shadow: 0 0 14px rgba(34, 197, 94, 0.75);
+      box-shadow: 0 0 16px rgba(34, 197, 94, 0.85);
       animation: pulseMic 1.4s infinite;
     }
 
     .spk-btn {
-      background: rgba(56, 189, 248, 0.22);
+      background: rgba(56, 189, 248, 0.28);
       border: 1.5px solid #38bdf8;
       color: #e0f2fe;
-      padding: 6px 10px;
+      padding: 7px 11px;
       border-radius: 999px;
       font-size: 0.76rem;
       font-weight: 800;
       cursor: pointer;
+      position: relative;
+      z-index: 999;
+      pointer-events: auto;
     }
     .spk-btn.spk-muted {
       opacity: 0.5;
@@ -450,8 +460,8 @@
     }
 
     @keyframes pulseMic {
-      0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7); }
-      70% { box-shadow: 0 0 0 8px rgba(34, 197, 94, 0); }
+      0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.75); }
+      70% { box-shadow: 0 0 0 9px rgba(34, 197, 94, 0); }
       100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
     }
 
@@ -527,16 +537,18 @@
       z-index: 0;
     }
 
-    .seat-top, .arena-middle, .bottom-dock {
-      position: relative;
-      z-index: 3;
-    }
-
     .seat-top {
+      position: relative;
+      z-index: 50;
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
       width: 100%;
+    }
+
+    .arena-middle, .bottom-dock {
+      position: relative;
+      z-index: 10;
     }
 
     .opp-pod {
@@ -629,29 +641,46 @@
       box-shadow: 0 4px 10px rgba(0,0,0,0.6);
     }
 
-    /* ================= CALLOUT POPUP BANNER (+2, +4, BONO!) ================= */
+    /* ================= CALLOUT & VOICE STATUS TOAST ================= */
     #calloutToast {
       position: fixed;
       top: 42%;
       left: 50%;
       transform: translate(-50%, -50%) scale(0.5);
       font-family: 'Fredoka One', cursive;
-      font-size: 2.6rem;
+      font-size: 2.3rem;
       letter-spacing: 2px;
       color: #fff;
       text-shadow: 0 4px 0 #7f1d1d, 0 10px 25px rgba(0,0,0,0.85);
       background: linear-gradient(180deg, #ef4444, #991b1b);
       border: 3.5px solid var(--gold-hi);
-      padding: 8px 28px;
+      padding: 8px 26px;
       border-radius: 999px;
       opacity: 0;
       pointer-events: none;
-      z-index: 80;
+      z-index: 2000;
       transition: transform 0.22s cubic-bezier(0.2, 1.4, 0.4, 1), opacity 0.22s ease;
     }
     #calloutToast.show {
       opacity: 1;
       transform: translate(-50%, -50%) scale(1);
+    }
+
+    #voiceStatusToast {
+      position: fixed;
+      top: 52px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.94);
+      border: 1.5px solid #4ade80;
+      color: #bbf7d0;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 5px 16px;
+      border-radius: 999px;
+      z-index: 2000;
+      display: none;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.65);
     }
 
     /* ================= AUTHENTIC MATTEL UNO STUDIO CARDS ================= */
@@ -861,7 +890,7 @@
       display: none;
       align-items: center;
       justify-content: center;
-      z-index: 99;
+      z-index: 3000;
       padding: 16px;
     }
     .modal-overlay.open { display: flex; }
@@ -909,8 +938,9 @@
 
 <div id="appStage">
 
-  <!-- CALLOUT BANNER -->
+  <!-- CALLOUT & VOICE STATUS TOASTS -->
   <div id="calloutToast">BONO!</div>
+  <div id="voiceStatusToast">🎙️ Mic Ready</div>
 
   <!-- ================= 1. LOGIN SCREEN ================= -->
   <div id="loginScreen" class="screen active">
@@ -1018,9 +1048,9 @@
       <button class="icon-pill" onclick="leaveMultiplayerRoom()">← Leave Room</button>
 
       <div class="voice-bar">
-        <button id="waitMicBtn" class="mic-btn" onclick="toggleVoiceMic()">🎙️ Mic OFF</button>
-        <button id="waitSpkBtn" class="spk-btn" onclick="toggleSpeaker()">🔊 Audio ON</button>
-        <button id="waitBgmBtn" class="bgm-pill" onclick="toggleStudioMusic()">🎵</button>
+        <button id="waitMicBtn" type="button" class="mic-btn" onclick="toggleVoiceMic()">🎙️ Mic OFF</button>
+        <button id="waitSpkBtn" type="button" class="spk-btn" onclick="toggleSpeaker()">🔊 Audio ON</button>
+        <button id="waitBgmBtn" type="button" class="bgm-pill" onclick="toggleStudioMusic()">🎵</button>
       </div>
 
       <div class="coin-box">🏆 Pot: <span id="roomPotText">4,000</span></div>
@@ -1044,11 +1074,11 @@
   <!-- ================= 4. MATTEL-STYLE LANDSCAPE ARENA ================= -->
   <div id="gameScreen" class="screen">
     <div class="seat-top">
-      <div style="display:flex;align-items:center;gap:6px;">
-        <button class="icon-pill" onclick="exitArena()">← Lobby</button>
-        <button id="arenaMicBtn" class="mic-btn" onclick="toggleVoiceMic()">🎙️ Mic OFF</button>
-        <button id="arenaSpkBtn" class="spk-btn" onclick="toggleSpeaker()">🔊</button>
-        <button id="arenaBgmBtn" class="bgm-pill" onclick="toggleStudioMusic()">🎵</button>
+      <div class="voice-bar">
+        <button type="button" class="icon-pill" onclick="exitArena()">← Lobby</button>
+        <button id="arenaMicBtn" type="button" class="mic-btn" onclick="toggleVoiceMic()">🎙️ Mic OFF</button>
+        <button id="arenaSpkBtn" type="button" class="spk-btn" onclick="toggleSpeaker()">🔊</button>
+        <button id="arenaBgmBtn" type="button" class="bgm-pill" onclick="toggleStudioMusic()">🎵</button>
       </div>
 
       <div id="podTop" class="opp-pod">
@@ -1173,7 +1203,17 @@
       return ctx;
     }
 
-    // Visual Callout Toast + Spoken Voice Announcer ("BONO!", "Draw Two!", "Draw Four!", "Skip!", "Reverse!")
+    window.showVoiceToast = function (msg, isError = false) {
+      const el = document.getElementById("voiceStatusToast");
+      if (!el) return;
+      el.textContent = msg;
+      el.style.borderColor = isError ? "#f87171" : "#4ade80";
+      el.style.color = isError ? "#fecaca" : "#bbf7d0";
+      el.style.display = "block";
+      clearTimeout(el._t);
+      el._t = setTimeout(() => { el.style.display = "none"; }, 3200);
+    };
+
     window.announceCallout = function (labelText, speechPhrase) {
       const toast = document.getElementById("calloutToast");
       if (toast) {
@@ -1194,7 +1234,6 @@
       } catch (e) {}
     };
 
-    // Rich Web Audio Studio Sound Effects
     window.playSfx = function (type) {
       const ac = ensureCtx();
       if (!ac) return;
@@ -1206,7 +1245,6 @@
       gain.connect(ac.destination);
 
       if (type === "card") {
-        // Crisp card snap/flick
         osc.type = "triangle";
         osc.frequency.setValueAtTime(680, now);
         osc.frequency.exponentialRampToValueAtTime(190, now + 0.085);
@@ -1215,7 +1253,6 @@
         osc.start(now);
         osc.stop(now + 0.095);
       } else if (type === "draw") {
-        // Card slide draw sound
         osc.type = "sine";
         osc.frequency.setValueAtTime(280, now);
         osc.frequency.exponentialRampToValueAtTime(520, now + 0.11);
@@ -1224,7 +1261,6 @@
         osc.start(now);
         osc.stop(now + 0.13);
       } else if (type === "bono") {
-        // Energetic two-tone studio horn + voice "BONO!"
         osc.type = "sawtooth";
         osc.frequency.setValueAtTime(587.33, now);
         osc.frequency.setValueAtTime(880, now + 0.13);
@@ -1234,7 +1270,6 @@
         osc.stop(now + 0.44);
         window.announceCallout("🔥 BONO!", "Bono!");
       } else if (type === "draw2") {
-        // Double punch impact + voice "Draw Two!"
         osc.type = "square";
         osc.frequency.setValueAtTime(320, now);
         osc.frequency.setValueAtTime(440, now + 0.11);
@@ -1244,7 +1279,6 @@
         osc.stop(now + 0.34);
         window.announceCallout("⚡ +2 CARDS!", "Draw Two!");
       } else if (type === "draw4") {
-        // Heavy dramatic 4-step alarm + voice "Draw Four!"
         osc.type = "sawtooth";
         osc.frequency.setValueAtTime(260, now);
         osc.frequency.setValueAtTime(330, now + 0.09);
@@ -1275,7 +1309,6 @@
         osc.stop(now + 0.28);
         window.announceCallout("⇄ REVERSE!", "Reverse!");
       } else if (type === "win") {
-        // Royal victory fanfare
         const notes = [523.25, 659.25, 783.99, 1046.5];
         notes.forEach((freq, idx) => {
           const o = ac.createOscillator();
@@ -1293,7 +1326,6 @@
       }
     };
 
-    // Upbeat Studio Lounge Background Music Loop
     const melodyNotes = [
       261.63, 329.63, 392.00, 329.63,
       293.66, 349.23, 440.00, 349.23,
@@ -1315,7 +1347,7 @@
         const gain = ac.createGain();
         osc.type = "sine";
         osc.frequency.setValueAtTime(freq, now);
-        gain.gain.setValueAtTime(0.045, now);
+        gain.gain.setValueAtTime(0.042, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
         osc.connect(gain);
         gain.connect(ac.destination);
@@ -1346,7 +1378,6 @@
       updateBgmButtons();
     };
 
-    // Unlock audio on first user tap anywhere
     document.addEventListener("pointerdown", function unlockAudioOnce() {
       ensureCtx();
       startBgmLoop();
@@ -1355,7 +1386,7 @@
   })();
 </script>
 
-<!-- FIREBASE AUTH + REALTIME MULTIPLAYER ROOMS + WEBRTC VOICE CHAT -->
+<!-- FIREBASE AUTH + REALTIME MULTIPLAYER ROOMS + DUAL-ENGINE LIVE VOICE (WEBRTC + FIREBASE AUDIO RELAY) -->
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
   import {
@@ -1504,12 +1535,15 @@
     try { await signOut(auth); } catch (e) {}
   };
 
-  /* ================= WEBRTC LIVE VOICE CHAT ENGINE ================= */
+  /* ================= DUAL-ENGINE LIVE VOICE CHAT (WEBRTC + FIREBASE AUDIO RELAY) ================= */
   let localMicStream = null;
   let micEnabled = false;
   let speakerMuted = false;
   const peerConnections = {};
   let signalRef = null;
+  let relayRef = null;
+  let mediaRecorder = null;
+  let relayLoopActive = false;
 
   const rtcConfig = {
     iceServers: [
@@ -1539,30 +1573,93 @@
     if (myPod) myPod.classList.toggle("speaking-glow", micEnabled);
   }
 
-  window.toggleVoiceMic = async function () {
-    if (!window.mpState.isMultiplayer) {
-      if (!micEnabled) {
-        try {
-          localMicStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-          micEnabled = true;
-          updateVoiceButtonsUI();
-          alert("🎙️ Mic ON! Join or Create a Voice Room to talk live with friends.");
-        } catch (err) {
-          alert("Mic permission denied! Enable Microphone in phone Settings -> Apps -> Bono.");
-        }
-      } else {
-        micEnabled = false;
-        if (localMicStream) {
-          localMicStream.getTracks().forEach(t => t.stop());
-          localMicStream = null;
-        }
-        updateVoiceButtonsUI();
-      }
-      return;
-    }
+  // Firebase Realtime Audio Chunk Relay (Works reliably even when Android WebView blocks WebRTC UDP ports)
+  function startFirebaseAudioRelay(stream) {
+    if (relayLoopActive || !window.mpState.roomCode) return;
+    if (typeof MediaRecorder === "undefined") return;
+    relayLoopActive = true;
 
-    if (!micEnabled) {
+    const mimeType = MediaRecorder.isTypeSupported("audio/webm;codecs=opus")
+      ? "audio/webm;codecs=opus"
+      : (MediaRecorder.isTypeSupported("audio/webm") ? "audio/webm" : "");
+
+    function recordSlice() {
+      if (!relayLoopActive || !micEnabled || !window.mpState.roomCode) return;
       try {
+        mediaRecorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+        const chunks = [];
+        mediaRecorder.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) chunks.push(e.data);
+        };
+        mediaRecorder.onstop = () => {
+          if (chunks.length > 0 && micEnabled && window.mpState.roomCode) {
+            const blob = new Blob(chunks, { type: mediaRecorder.mimeType || "audio/webm" });
+            const reader = new FileReader();
+            reader.onloadend = () => {
+              if (reader.result && window.mpState.roomCode) {
+                push(ref(db, `rooms/${window.mpState.roomCode}/voiceRelay`), {
+                  from: window.mpState.mySeat,
+                  dataUrl: reader.result,
+                  ts: Date.now()
+                }).catch(() => {});
+              }
+            };
+            reader.readAsDataURL(blob);
+          }
+          if (relayLoopActive && micEnabled) {
+            setTimeout(recordSlice, 60);
+          }
+        };
+        mediaRecorder.start();
+        setTimeout(() => {
+          if (mediaRecorder && mediaRecorder.state === "recording") {
+            mediaRecorder.stop();
+          }
+        }, 1200);
+      } catch (e) {
+        relayLoopActive = false;
+      }
+    }
+    recordSlice();
+  }
+
+  function stopFirebaseAudioRelay() {
+    relayLoopActive = false;
+    try {
+      if (mediaRecorder && mediaRecorder.state === "recording") mediaRecorder.stop();
+    } catch (e) {}
+    mediaRecorder = null;
+  }
+
+  function startVoiceRelayListener(code, mySeat) {
+    if (relayRef) off(relayRef);
+    relayRef = ref(db, `rooms/${code}/voiceRelay`);
+    onChildAdded(relayRef, (snap) => {
+      const item = snap.val();
+      if (!item) return;
+      if (item.from === mySeat) {
+        setTimeout(() => remove(snap.ref).catch(() => {}), 1800);
+        return;
+      }
+      remove(snap.ref).catch(() => {});
+      if (speakerMuted || !item.dataUrl) return;
+      try {
+        const audio = new Audio(item.dataUrl);
+        audio.volume = 1.0;
+        audio.play().catch(() => {});
+      } catch (e) {}
+    });
+  }
+
+  window.toggleVoiceMic = async function () {
+    // Immediate feedback so user knows button tap registered
+    if (!micEnabled) {
+      window.showVoiceToast("🎙️ Activating Microphone...");
+      try {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          window.showVoiceToast("⚠️ WebView blocked Mic API — Open in Chrome for Mic!", true);
+          return;
+        }
         if (!localMicStream) {
           localMicStream = await navigator.mediaDevices.getUserMedia({
             audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
@@ -1572,28 +1669,41 @@
         micEnabled = true;
         updateVoiceButtonsUI();
 
+        if (!window.mpState.isMultiplayer) {
+          window.showVoiceToast("🎙️ Mic ON! Create/Join a Friends Room to talk live.");
+          return;
+        }
+
+        window.showVoiceToast("🎙️ LIVE MIC ON — Room players can hear you!");
         await update(ref(db, `rooms/${window.mpState.roomCode}/players/${window.mpState.mySeat}`), {
           micOn: true
-        });
+        }).catch(() => {});
 
+        // Start both WebRTC P2P and Firebase Audio Relay for maximum compatibility
+        startFirebaseAudioRelay(localMicStream);
         const players = (window.mpState.roomData && window.mpState.roomData.players) || {};
         for (const seatKey of Object.keys(players)) {
           const s = parseInt(seatKey, 10);
           const p = players[s];
           if (p && !p.isBot && s !== window.mpState.mySeat) {
-            await connectVoicePeer(s, true);
+            connectVoicePeer(s, true).catch(() => {});
           }
         }
       } catch (err) {
-        alert("Mic permission required! Allow Microphone access in Settings.");
+        micEnabled = false;
+        updateVoiceButtonsUI();
+        const errName = err && err.name ? err.name : "PermissionBlocked";
+        window.showVoiceToast("⚠️ Mic Blocked (" + errName + ") — Open link in Chrome!", true);
       }
     } else {
       micEnabled = false;
+      stopFirebaseAudioRelay();
       if (localMicStream) {
         localMicStream.getAudioTracks().forEach(track => { track.enabled = false; });
       }
       updateVoiceButtonsUI();
-      if (window.mpState.roomCode) {
+      window.showVoiceToast("🔇 Mic Muted");
+      if (window.mpState.isMultiplayer && window.mpState.roomCode) {
         update(ref(db, `rooms/${window.mpState.roomCode}/players/${window.mpState.mySeat}`), {
           micOn: false
         }).catch(() => {});
@@ -1607,6 +1717,7 @@
       a.muted = speakerMuted;
     });
     updateVoiceButtonsUI();
+    window.showVoiceToast(speakerMuted ? "🔇 Room Audio Muted" : "🔊 Room Audio ON");
   };
 
   async function connectVoicePeer(remoteSeat, createOffer) {
@@ -1667,6 +1778,7 @@
 
   function startVoiceSignalingListener(code, mySeat) {
     stopVoiceSignaling();
+    startVoiceRelayListener(code, mySeat);
     signalRef = ref(db, `rooms/${code}/voiceSignals/${mySeat}`);
     onChildAdded(signalRef, async (snap) => {
       const msg = snap.val();
@@ -1697,9 +1809,14 @@
   }
 
   function stopVoiceSignaling() {
+    stopFirebaseAudioRelay();
     if (signalRef) {
       off(signalRef);
       signalRef = null;
+    }
+    if (relayRef) {
+      off(relayRef);
+      relayRef = null;
     }
     Object.keys(peerConnections).forEach(k => {
       try { peerConnections[k].close(); } catch (e) {}
@@ -2055,7 +2172,7 @@
   function copyRoomCode() {
     const code = document.getElementById("displayRoomCode").textContent;
     if (navigator.clipboard) navigator.clipboard.writeText(code);
-    alert("Room Code Copied: " + code);
+    window.showVoiceToast("📋 Room Code Copied: " + code);
   }
 
   window.buildFreshDeck = function () {
@@ -2255,7 +2372,6 @@
   }
 
   function shoutBono() {
-    // Always plays BONO horn + voice callout when pressed!
     window.playSfx("bono");
     const mySeat = window.mpState.isMultiplayer ? window.mpState.mySeat : 0;
     if ((hands[mySeat] || []).length <= 2) {
@@ -2284,7 +2400,7 @@
     if (myHand.length === 1 && !saidBono) {
       myHand.push(drawOne(), drawOne());
       window.playSfx("draw2");
-      alert("Forgot to press BONO! +2 Penalty Cards!");
+      window.showVoiceToast("⚠️ Forgot BONO button! +2 Penalty Cards!", true);
     }
     if (myHand.length > 1) saidBono = false;
 
